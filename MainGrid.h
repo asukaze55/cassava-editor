@@ -9,23 +9,13 @@
 #include "Compiler.h"
 #include "CsvReader.h"
 #include "EncodedWriter.h"
+#include "EncodingDetector.h"
 #include "Undo.h"
 //---------------------------------------------------------------------------
 constexpr wchar_t CASSAVA_TITLE[] = L"Cassava Editor";
 //---------------------------------------------------------------------------
 using TDropCsvFiles =
     void (__closure *)(const std::vector<String>& DropFileNames);
-//---------------------------------------------------------------------------
-enum TReturnCode {
-  CRLF, LF, CR
-};
-inline String ReturnCodeString(TReturnCode AReturnCode) {
-  switch (AReturnCode) {
-    case CRLF: return L"\r\n";
-    case LF: return L"\n";
-    case CR: return L"\r";
-  }
-}
 //---------------------------------------------------------------------------
 enum TDragBehavior {
   dbMove = 0,
@@ -248,8 +238,8 @@ public:
     TPasteOption PreviousPasteOption;
     TEncoding *Encoding;
     bool UseBom;
-    TReturnCode ReturnCode;
-    TReturnCode InCellReturnCode;
+    TLineSeparator ReturnCode;
+    TLineSeparator InCellReturnCode;
     bool LeftArrowInCell;
     TTextAlignment TextAlignment;
     bool AlwaysShowEditor;

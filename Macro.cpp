@@ -1290,7 +1290,7 @@ void TMacro::ExecFnc(String s)
         fs_io->Write(params[i].Str());
       }
       if (s == "writeln") {
-        fs_io->Write(ReturnCodeString(env.Grid->Raw()->ReturnCode));
+        fs_io->Write(LineSeparatorString(env.Grid->Raw()->ReturnCode));
       }
     } else {
       int wx = env.Grid->GetCol();

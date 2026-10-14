@@ -19,6 +19,7 @@
 #include "Compiler.h"
 #include "Find.h"
 #include "EncodedWriter.h"
+#include "EncodingDetector.h"
 #include "Version.h"
 #include "Sort.h"
 //---------------------------------------------------------------------------
@@ -1646,8 +1647,8 @@ void TfmMain::Export(const String& filename, const String& type)
       std::unique_ptr<TStream> out =
           std::make_unique<TFileStream>(filename, fmCreate | fmShareDenyWrite);
       TEncoding *encoding = MainGrid->Encoding;
-      TReturnCode returnCode = MainGrid->ReturnCode;
-      TReturnCode inCellReturnCode = MainGrid->InCellReturnCode;
+      TLineSeparator returnCode = MainGrid->ReturnCode;
+      TLineSeparator inCellReturnCode = MainGrid->InCellReturnCode;
       bool useBom = MainGrid->UseBom;
       EncodedWriter encodedWriter(out.get(), encoding, useBom);
       std::set<String> checkedMenus = GetCheckedMenus();
@@ -2887,11 +2888,12 @@ void __fastcall TfmMain::mnCharCodeClick(TObject *Sender)
 
   if (MainGrid->ReturnCode == MainGrid->InCellReturnCode) {
     switch (MainGrid->ReturnCode) {
-      case LF: mnLf->Checked = true;   break;
-      case CR: mnCr->Checked = true;   break;
+      case TLineSeparator::Lf: mnLf->Checked = true; break;
+      case TLineSeparator::Cr: mnCr->Checked = true; break;
       default: mnLfcr->Checked = true; break;
     }
-  } else if (MainGrid->ReturnCode == CRLF && MainGrid->InCellReturnCode == LF) {
+  } else if (MainGrid->ReturnCode == TLineSeparator::CrLf &&
+      MainGrid->InCellReturnCode == TLineSeparator::Lf) {
     mnLfInCell->Checked = true;
   } else {
     mnLfcr->Checked = false;
@@ -2917,20 +2919,20 @@ void __fastcall TfmMain::mnReturnCodeClick(TObject *Sender)
 {
   TMenuItem *menu = static_cast<TMenuItem *>(Sender);
 
-  TReturnCode returnCode;
-  TReturnCode inCellReturnCode;
+  TLineSeparator returnCode;
+  TLineSeparator inCellReturnCode;
   if (menu == mnLf) {
-    returnCode = LF;
-    inCellReturnCode = LF;
+    returnCode = TLineSeparator::Lf;
+    inCellReturnCode = TLineSeparator::Lf;
   } else if (menu == mnLfInCell) {
-    returnCode = CRLF;
-    inCellReturnCode = LF;
+    returnCode = TLineSeparator::CrLf;
+    inCellReturnCode = TLineSeparator::Lf;
   } else if (menu == mnCr) {
-    returnCode = CR;
-    inCellReturnCode = CR;
+    returnCode = TLineSeparator::Cr;
+    inCellReturnCode = TLineSeparator::Cr;
   } else {
-    returnCode = CRLF;
-    inCellReturnCode = CRLF;
+    returnCode = TLineSeparator::CrLf;
+    inCellReturnCode = TLineSeparator::CrLf;
   }
 
   if (MainGrid->ReturnCode != returnCode

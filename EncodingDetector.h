@@ -23,6 +23,23 @@ enum TCodePage {
   CODE_PAGE_UTF16BE = 1201
 };
 //---------------------------------------------------------------------------
+enum class TLineSeparator : int {
+  CrLf = 0,
+  Lf = 10,
+  Cr = 13
+};
+//---------------------------------------------------------------------------
+inline String LineSeparatorString(TLineSeparator LineSeparator) {
+  switch (LineSeparator) {
+    case TLineSeparator::CrLf:
+      return L"\r\n";
+    case TLineSeparator::Lf:
+      return L"\n";
+    case TLineSeparator::Cr:
+      return L"\r";
+  }
+}
+//---------------------------------------------------------------------------
 class TEncodingDetector {
 public:
   bool Enabled;
