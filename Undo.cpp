@@ -51,7 +51,7 @@ TUndoCommand::TUndoCommand(TUndoCommandType _type, const String& _undoData,
 //---------------------------------------------------------------------------
 String TUndoCommand::GetUndoMacro() const
 {
-  if (type == UNDO_MACRO) {
+  if (type == TUndoCommandType::Macro) {
     return undoData;
   }
   if (right < x || bottom < y) {
@@ -63,7 +63,7 @@ String TUndoCommand::GetUndoMacro() const
 //---------------------------------------------------------------------------
 String TUndoCommand::GetRedoMacro() const
 {
-  if (type == UNDO_MACRO) {
+  if (type == TUndoCommandType::Macro) {
     return redoData;
   }
   return String(L"[") + x + L"," + y + L"] = \"" + EscapeMacroString(redoData)
@@ -85,7 +85,7 @@ void TUndoList::AddMacro(const String& undoMacro, const String& redoMacro,
     return;
   }
   SetCount(list, current);
-  list.emplace_back(UNDO_MACRO, undoMacro, redoMacro,
+  list.emplace_back(TUndoCommandType::Macro, undoMacro, redoMacro,
       (recording < INT_MAX) ? recordedMacro : L"");
   if (group.empty() && current >= MaxCount && recording > 0) {
     list.erase(list.begin());
@@ -107,12 +107,14 @@ void TUndoList::ChangeCell(int x, int y, const String& from, const String& to,
   if (current > 0 && recording != current
       && (group.empty() || group.back() != current)) {
     TUndoCommand* command = &list[current - 1];
-    if (command->type == UNDO_SET_CELL && command->x == x && command->y == y) {
+    if (command->type == TUndoCommandType::SetCell && command->x == x &&
+        command->y == y) {
       command->redoData = to;
       return;
     }
   }
-  list.emplace_back(UNDO_SET_CELL, from, to, "", x, y, right, bottom);
+  list.emplace_back(
+      TUndoCommandType::SetCell, from, to, "", x, y, right, bottom);
 
   if (group.empty() && current >= MaxCount && recording > 0) {
     list.erase(list.begin());
@@ -133,7 +135,7 @@ TUndoCommand* TUndoList::Undo()
 {
   while (current > 0) {
     TUndoCommand* command = &list[--current];
-    if (command->type == UNDO_SET_CELL || command->undoData != "") {
+    if (command->type == TUndoCommandType::SetCell || command->undoData != "") {
       return command;
     }
   }
@@ -149,7 +151,7 @@ TUndoCommand* TUndoList::Redo()
 {
   while (current < list.size()) {
     TUndoCommand* command = &list[current++];
-    if (command->type == UNDO_SET_CELL || command->redoData != "") {
+    if (command->type == TUndoCommandType::SetCell || command->redoData != "") {
       return command;
     }
   }

@@ -3544,13 +3544,13 @@ void TMainGrid::Undo()
   TUndoCommand* command = UndoList->Undo();
   if (command) {
     UndoList->Lock();
-    if (command->type == UNDO_SET_CELL) {
+    if (command->type == TUndoCommandType::SetCell) {
       int x = AXtoRX(command->x);
       int y = AYtoRY(command->y);
       Cells[x][y] = command->undoData;
       SetSelection(x, x, y, y);
       SetDataRightBottom(AXtoRX(command->right), AYtoRY(command->bottom), true);
-    } else if (command->type == UNDO_MACRO) {
+    } else if (command->type == TUndoCommandType::Macro) {
       MacroScriptExec(command->undoData);
       if (EditorMode) {
         InplaceEditor->Text = Cells[Col][Row];
@@ -3566,7 +3566,7 @@ void TMainGrid::Redo()
   TUndoCommand* command = UndoList->Redo();
   if(command) {
     UndoList->Lock();
-    if (command->type == UNDO_SET_CELL) {
+    if (command->type == TUndoCommandType::SetCell) {
       int x = AXtoRX(command->x);
       int y = AYtoRY(command->y);
       if (x >= ColCount) {
@@ -3577,7 +3577,7 @@ void TMainGrid::Redo()
       }
       Cells[x][y] = command->redoData;
       SetSelection(x, x, y, y);
-    } else if (command->type == UNDO_MACRO) {
+    } else if (command->type == TUndoCommandType::Macro) {
       MacroScriptExec(command->redoData);
       if (EditorMode) {
         InplaceEditor->Text = Cells[Col][Row];

@@ -7,10 +7,10 @@
 //---------------------------------------------------------------------------
 String EscapeMacroString(const String& str);
 //---------------------------------------------------------------------------
-enum TUndoCommandType
+enum class TUndoCommandType
 {
-  UNDO_MACRO = 0,
-  UNDO_SET_CELL = 1
+  Macro = 0,
+  SetCell = 1
 };
 //---------------------------------------------------------------------------
 class TUndoCommand
