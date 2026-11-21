@@ -455,6 +455,9 @@ void TMainGrid::Clear(int AColCount, int ARowCount, bool UpdateRightBottom)
   }
   UndoList->Clear();
   Modified = false;
+  Encoding = fmMain->EncodingDetector.DefaultEncoding;
+  UseBom = fmMain->EncodingDetector.DefaultUseBom;
+  LineSeparators = fmMain->EncodingDetector.DefaultLineSeparators;
   TypeOption = fmMain->TypeList.DefItem();
   if(UpdateRightBottom){
     FDataRight = AColCount - 1;

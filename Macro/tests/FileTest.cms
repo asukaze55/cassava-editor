@@ -1,0 +1,93 @@
+import { Assert } from "lib/Assert.cms";
+
+class FileTest {
+  name() {
+    return "FileTest";
+  }
+
+  assertUseBomAndLineSeparators(assert, useBom, lineSeparator,
+      inCellLineSeparator) {
+    assert.that(GetUseBom()).isEqualTo(useBom);
+    assert.that(GetLineSeparator()).isEqualTo(lineSeparator);
+    assert.that(GetInCellLineSeparator()).isEqualTo(inCellLineSeparator);
+  }
+
+  test(assert) {
+    Clear();
+    SaveIniSetting();
+    originalDefaultUseBom = GetIniSetting("Mode", "DefaultUseBom");
+    originalDefaultLineSeparator =
+        GetIniSetting("Mode", "DefaultLineSeparator");
+    originalDefaultInCellLineSeparator =
+        GetIniSetting("Mode", "DefaultInCellLineSeparator");
+
+    tempPath = GetTempPath();
+    WriteToFile("\"abc\r\ndef\"\r\n\"あいうえお\r\nかきくけこ\"\r\n",
+        tempPath + "cassava-crlf.csv");
+    WriteToFile("\"abc\ndef\"\n\"あいうえお\nかきくけこ\"\n",
+        tempPath + "cassava-lf.csv");
+    WriteToFile("\"abc\rdef\"\r\"あいうえお\rかきくけこ\"\r",
+        tempPath + "cassava-cr.csv");
+    WriteToFile("\"abc\ndef\"\r\n\"あいうえお\nかきくけこ\"\r\n",
+        tempPath + "cassava-lf-in-cell.csv");
+    WriteToFile("\ufeff\"abc\r\ndef\"\r\n\"あいうえお\r\nかきくけこ\"\r\n",
+        tempPath + "cassava-bom.csv");
+    WriteToFile("あいうえお", tempPath + "cassava-no-nl.csv");
+
+    SetIniSetting("Mode", "DefaultUseBom", false);
+    SetIniSetting("Mode", "DefaultLineSeparator", 0);
+    SetIniSetting("Mode", "DefaultInCellLineSeparator", 0);
+    LoadIniSetting();
+    Clear();
+    this.assertUseBomAndLineSeparators(assert, false, "\r\n", "\r\n");
+    Open(tempPath + "cassava-crlf.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\r\n", "\r\n");
+    Open(tempPath + "cassava-lf.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\n", "\n");
+    Open(tempPath + "cassava-cr.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\r", "\r");
+    Open(tempPath + "cassava-lf-in-cell.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\r\n", "\n");
+    Open(tempPath + "cassava-bom.csv");
+    this.assertUseBomAndLineSeparators(assert, true, "\r\n", "\r\n");
+    Open(tempPath + "cassava-no-nl.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\r\n", "\r\n");
+
+    SetIniSetting("Mode", "DefaultUseBom", true);
+    SetIniSetting("Mode", "DefaultLineSeparator", 10);
+    SetIniSetting("Mode", "DefaultInCellLineSeparator", 10);
+    LoadIniSetting();
+    Clear();
+    this.assertUseBomAndLineSeparators(assert, true, "\n", "\n");
+    Open(tempPath + "cassava-crlf.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\r\n", "\r\n");
+    Open(tempPath + "cassava-lf.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\n", "\n");
+    Open(tempPath + "cassava-cr.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\r", "\r");
+    Open(tempPath + "cassava-lf-in-cell.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\r\n", "\n");
+    Open(tempPath + "cassava-bom.csv");
+    this.assertUseBomAndLineSeparators(assert, true, "\r\n", "\r\n");
+    Open(tempPath + "cassava-no-nl.csv");
+    this.assertUseBomAndLineSeparators(assert, false, "\n", "\n");
+
+    DeleteFile(tempPath + "cassava-crlf.csv");
+    DeleteFile(tempPath + "cassava-lf.csv");
+    DeleteFile(tempPath + "cassava-cr.csv");
+    DeleteFile(tempPath + "cassava-lf-in-cell.csv");
+    DeleteFile(tempPath + "cassava-bom.csv");
+    DeleteFile(tempPath + "cassava-no-nl.csv");
+
+    SetIniSetting("Mode", "DefaultUseBom", originalDefaultUseBom);
+    SetIniSetting("Mode", "DefaultLineSeparator", originalDefaultLineSeparator);
+    SetIniSetting("Mode", "DefaultInCellLineSeparator",
+        originalDefaultInCellLineSeparator);
+    LoadIniSetting();
+    Clear();
+  }
+}
+
+assert = new Assert();
+new FileTest().test(assert);
+assert.showResult();

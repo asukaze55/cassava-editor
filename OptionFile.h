@@ -23,7 +23,9 @@ __published:  // IDE 管理のコンポーネント
   TGroupBox *gbOpen;
   TCheckBox *cbNewWindow;
   TCheckBox *cbTitleFullPath;
-  TCheckBox *cbUseUtf8AsDefault;
+  TLabel *lblDefaultEncoding;
+  TComboBox *cbDefaultEncoding;
+  TComboBox *cbDefaultLineSeparators;
 private:  // ユーザー宣言
 public:   // ユーザー宣言
   __fastcall TfrOptionFile(TComponent* Owner);

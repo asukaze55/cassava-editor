@@ -209,12 +209,12 @@ TLineSeparators TEncodingDetector::DetectLineSeparators(
     }
   }
 
-  TLineSeparators lineSeparators;
+  TLineSeparators lineSeparators = DefaultLineSeparators;
   if (cr[0] > crlf[0] && cr[0] > lf[0]) {
     lineSeparators.Code = TLineSeparator::Cr;
-  } else if (lf[0] > crlf[0]) {
+  } else if (lf[0] > crlf[0] && lf[0] > cr[0]) {
     lineSeparators.Code = TLineSeparator::Lf;
-  } else {
+  } else if (crlf[0] > lf[0] && crlf[0] > cr[0]) {
     lineSeparators.Code = TLineSeparator::CrLf;
   }
 
@@ -224,7 +224,7 @@ TLineSeparators TEncodingDetector::DetectLineSeparators(
     lineSeparators.InCellCode = TLineSeparator::Lf;
   } else if (crlf[1] > 0 && lf[1] == 0 && cr[1] == 0) {
     lineSeparators.InCellCode = TLineSeparator::CrLf;
-  } else {
+  } else if (lineSeparators.Code != DefaultLineSeparators.Code) {
     lineSeparators.InCellCode = lineSeparators.Code;
   }
   return lineSeparators;

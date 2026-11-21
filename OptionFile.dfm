@@ -15,8 +15,8 @@ object frOptionFile: TfrOptionFile
     object Label1: TLabel
       Left = 12
       Top = 25
-      Width = 74
-      Height = 13
+      Width = 87
+      Height = 15
       Caption = #12501#12449#12452#12523#12398#12525#12483#12463#65306
     end
     object cbCheckTimeStamp: TCheckBox
@@ -31,7 +31,7 @@ object frOptionFile: TfrOptionFile
       Left = 136
       Top = 24
       Width = 214
-      Height = 21
+      Height = 23
       Style = csDropDownList
       ItemIndex = 0
       TabOrder = 0
@@ -49,6 +49,13 @@ object frOptionFile: TfrOptionFile
     Height = 83
     Caption = #25991#23383#12467#12540#12489
     TabOrder = 2
+    object lblDefaultEncoding: TLabel
+      Left = 12
+      Top = 51
+      Width = 94
+      Height = 15
+      Caption = #27161#28310#25991#23383#12467#12540#12489#65306
+    end
     object cbCheckKanji: TCheckBox
       Left = 12
       Top = 25
@@ -57,13 +64,30 @@ object frOptionFile: TfrOptionFile
       Caption = #12525#12540#12489#26178#12395#25991#23383#12467#12540#12489#12434#21028#21029#12377#12427
       TabOrder = 0
     end
-    object cbUseUtf8AsDefault: TCheckBox
-      Left = 12
+    object cbDefaultEncoding: TComboBox
+      Left = 112
       Top = 48
-      Width = 338
-      Height = 17
-      Caption = 'UTF-8 '#12434#20778#20808#12375#12390#20351#29992#12377#12427
+      Width = 121
+      Height = 23
+      Style = csDropDownList
       TabOrder = 1
+      Items.Strings = (
+        'UTF-8'
+        'UTF-8 (BOM '#20184#12365')'
+        'Shift-JIS')
+    end
+    object cbDefaultLineSeparators: TComboBox
+      Left = 239
+      Top = 48
+      Width = 110
+      Height = 23
+      Style = csDropDownList
+      TabOrder = 2
+      Items.Strings = (
+        'CR+LF'
+        'LF'
+        'CR'
+        #12475#12523#20869#25913#34892#12398#12415'LF')
     end
   end
   object gbOpen: TGroupBox

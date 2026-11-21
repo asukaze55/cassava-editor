@@ -433,8 +433,16 @@ void TfmMain::ReadIni()
   EncodingDetector.Enabled = ini.ReadBool("Mode", "CheckKanji", true);
   EncodingDetector.DefaultEncoding =
       ToEncoding(ini.ReadInteger("Mode", "DefaultCharCode", CHARCODE_UTF8));
+  EncodingDetector.DefaultUseBom =
+      ini.ReadBool("Mode", "DefaultUseBom", false);
+  EncodingDetector.DefaultLineSeparators.Code = ini.ReadEnum(
+      "Mode", "DefaultLineSeparator", TLineSeparator::CrLf);
+  EncodingDetector.DefaultLineSeparators.InCellCode = ini.ReadEnum(
+      "Mode", "DefaultInCellLineSeparator", TLineSeparator::CrLf);
   if (FileName == "") {
     MainGrid->Encoding = EncodingDetector.DefaultEncoding;
+    MainGrid->UseBom = EncodingDetector.DefaultUseBom;
+    MainGrid->LineSeparators = EncodingDetector.DefaultLineSeparators;
   }
   MainGrid->CompactColWidth = ini.ReadBool("Mode","CompactColWidth", true);
   MainGrid->CalcWidthForAllRow = ini.ReadBool("Mode","CalcWidthForAllRow", 0);
@@ -606,6 +614,11 @@ void TfmMain::WriteIni(bool PosSlide)
     ini.WriteBool("Mode", "CheckKanji", EncodingDetector.Enabled);
     ini.WriteInteger("Mode", "DefaultCharCode",
         ToCharCode(EncodingDetector.DefaultEncoding));
+    ini.WriteBool("Mode", "DefaultUseBom", EncodingDetector.DefaultUseBom);
+    ini.WriteEnum("Mode", "DefaultLineSeparator",
+        EncodingDetector.DefaultLineSeparators.Code);
+    ini.WriteEnum("Mode", "DefaultInCellLineSeparator",
+        EncodingDetector.DefaultLineSeparators.InCellCode);
     ini.WriteBool("Mode", "CompactColWidth", MainGrid->CompactColWidth);
     ini.WriteBool("Mode", "CalcWidthForAllRow", MainGrid->CalcWidthForAllRow);
     ini.WriteFloat("Mode", "MaxRowHeightLines", MainGrid->MaxRowHeightLines);

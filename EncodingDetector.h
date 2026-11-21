@@ -49,8 +49,12 @@ class TEncodingDetector {
 public:
   bool Enabled;
   TEncoding *DefaultEncoding;
-
-  TEncodingDetector() : Enabled(true), DefaultEncoding(TEncoding::UTF8) {}
+  bool DefaultUseBom;
+  TLineSeparators DefaultLineSeparators;
+ 
+  TEncodingDetector() : Enabled(true), DefaultEncoding(TEncoding::UTF8),
+      DefaultUseBom(false),
+      DefaultLineSeparators({TLineSeparator::CrLf, TLineSeparator::CrLf}) {}
   TEncoding *Detect(const String& fileName) const;
   TLineSeparators DetectLineSeparators(const TCharArray &charArray,
       bool useQuote) const;
