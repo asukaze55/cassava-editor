@@ -41,8 +41,7 @@ __fastcall TMainGrid::TMainGrid(TComponent* Owner)  //デフォルトの設定
   PreviousPasteOption = TPasteOption::Overwrite;
   FShowRowCounter = true;
   FShowColCounter = true;
-  ReturnCode = TLineSeparator::CrLf;
-  InCellReturnCode = TLineSeparator::CrLf;
+  LineSeparators = {TLineSeparator::CrLf, TLineSeparator::CrLf};
   TextAlignment = TTextAlignment::Left;
   WheelMoveCursol = 0;
   SameCellClicking = false;
@@ -883,59 +882,6 @@ void TMainGrid::SetRowDataRight(int Row, int Right, bool ExpandOnly)
   }
 }
 //---------------------------------------------------------------------------
-static void DetectLineSeparators(const TCharArray &charArray, bool useQuote,
-    TLineSeparator *code, TLineSeparator *inCellCode)
-{
-  int crlf[2] = {0, 0};
-  int lf[2] = {0, 0};
-  int cr[2] = {0, 0};
-  int inCell = 0;
-  int len = charArray.Length;
-  for (int i = 0; i < len - 1; i++) {
-    wchar_t d = charArray[i];
-    if (d == L'\x0D') {
-      if (charArray[i + 1] == L'\x0A') {
-        crlf[inCell]++;
-        i++;
-      } else {
-        cr[inCell]++;
-      }
-    } else if (d == L'\x0A') {
-      lf[inCell]++;
-    } else if (useQuote && d == L'"') {
-      inCell = 1 - inCell;
-    }
-  }
-  if (len > 0) {
-    // LastChar
-    wchar_t d = charArray[len - 1];
-    if (d == L'\x0D') {
-      cr[inCell]++;
-    } else if (d == L'\x0A') {
-      lf[inCell]++;
-    }
-  }
-
-
-  if (cr[0] > crlf[0] && cr[0] > lf[0]) {
-    *code = TLineSeparator::Cr;
-  } else if (lf[0] > crlf[0]) {
-    *code = TLineSeparator::Lf;
-  } else {
-    *code = TLineSeparator::CrLf;
-  }
-
-  if (crlf[1] == 0 && lf[1] == 0 && cr[1] > 0) {
-    *inCellCode = TLineSeparator::Cr;
-  } else if (crlf[1] == 0 && lf[1] > 0 && cr[1] == 0) {
-    *inCellCode = TLineSeparator::Lf;
-  } else if (crlf[1] > 0 && lf[1] == 0 && cr[1] == 0) {
-    *inCellCode = TLineSeparator::CrLf;
-  } else {
-    *inCellCode = *code;
-  }
-}
-//---------------------------------------------------------------------------
 void TMainGrid::SetDragAcceptFiles(bool Accept)
 {
   ::DragAcceptFiles(Handle, Accept);
@@ -1020,8 +966,8 @@ void TMainGrid::LoadFromFile(const String& FileName, TEncoding *encoding,
   Hint = L"ファイルを読み込み中です。";
   ShowHint = true;
 
-  DetectLineSeparators(charArray, TypeOption->UseQuote(), &ReturnCode,
-      &InCellReturnCode);
+  LineSeparators = fmMain->EncodingDetector
+      .DetectLineSeparators(charArray, TypeOption->UseQuote());
 
   OnFileOpenThreadTerminate = OnTerminate;
   FileOpenThread = ThreadFileOpen(this, FileName, Encoding, isDetectedEncoding);
@@ -1191,7 +1137,7 @@ void TMainGrid::WriteGrid(EncodedWriter &Writer, const TTypeOption *Format)
       Data->Delete(0);   // カウンタセルの削除
     }
     Writer.Write(StringsToCSV(Data.get(), Format, macroContext, 1, RYtoAY(y)) +
-        LineSeparatorString(ReturnCode));
+        LineSeparatorString(LineSeparators.Code));
   }
 }
 //---------------------------------------------------------------------------
@@ -1224,9 +1170,11 @@ String TMainGrid::StringsToCSV(TStrings* Data, const TTypeOption *Format,
       for (int j = Str.Length(); j > 0; j--) {
         if (Str[j] == L'\"') {
           Str.Insert(L"\"", j);
-        } else if (Str[j] == L'\r' && InCellReturnCode == TLineSeparator::Lf) {
+        } else if (Str[j] == L'\r' &&
+            LineSeparators.InCellCode == TLineSeparator::Lf) {
           Str.Delete(j, 1);
-        } else if (Str[j] == L'\n' && InCellReturnCode == TLineSeparator::Cr) {
+        } else if (Str[j] == L'\n' &&
+            LineSeparators.InCellCode == TLineSeparator::Cr) {
           Str.Delete(j, 1);
         }
       }

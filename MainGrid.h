@@ -238,8 +238,7 @@ public:
     TPasteOption PreviousPasteOption;
     TEncoding *Encoding;
     bool UseBom;
-    TLineSeparator ReturnCode;
-    TLineSeparator InCellReturnCode;
+    TLineSeparators LineSeparators;
     bool LeftArrowInCell;
     TTextAlignment TextAlignment;
     bool AlwaysShowEditor;

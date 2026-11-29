@@ -40,13 +40,20 @@ inline String LineSeparatorString(TLineSeparator LineSeparator) {
   }
 }
 //---------------------------------------------------------------------------
+struct TLineSeparators {
+  TLineSeparator Code = TLineSeparator::CrLf;
+  TLineSeparator InCellCode = TLineSeparator::CrLf;
+};
+//---------------------------------------------------------------------------
 class TEncodingDetector {
 public:
   bool Enabled;
   TEncoding *DefaultEncoding;
 
   TEncodingDetector() : Enabled(true), DefaultEncoding(TEncoding::UTF8) {}
-  TEncoding *Detect(const String& fileName);
+  TEncoding *Detect(const String& fileName) const;
+  TLineSeparators DetectLineSeparators(const TCharArray &charArray,
+      bool useQuote) const;
 };
 //---------------------------------------------------------------------------
 TEncoding *ToEncoding(int charCode);

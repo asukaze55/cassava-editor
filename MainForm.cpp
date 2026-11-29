@@ -1647,8 +1647,7 @@ void TfmMain::Export(const String& filename, const String& type)
       std::unique_ptr<TStream> out =
           std::make_unique<TFileStream>(filename, fmCreate | fmShareDenyWrite);
       TEncoding *encoding = MainGrid->Encoding;
-      TLineSeparator returnCode = MainGrid->ReturnCode;
-      TLineSeparator inCellReturnCode = MainGrid->InCellReturnCode;
+      TLineSeparators lineSeparators = MainGrid->LineSeparators;
       bool useBom = MainGrid->UseBom;
       EncodedWriter encodedWriter(out.get(), encoding, useBom);
       std::set<String> checkedMenus = GetCheckedMenus();
@@ -1657,8 +1656,7 @@ void TfmMain::Export(const String& filename, const String& type)
 
       RestoreCheckedMenus(checkedMenus);
       MainGrid->Encoding = encoding;
-      MainGrid->ReturnCode = returnCode;
-      MainGrid->InCellReturnCode = inCellReturnCode;
+      MainGrid->LineSeparators = lineSeparators;
       MainGrid->UseBom = useBom;
     } catch(Exception *e) {
       Application->MessageBox(e->Message.c_str(),
@@ -2886,14 +2884,14 @@ void __fastcall TfmMain::mnCharCodeClick(TObject *Sender)
       break;
   }
 
-  if (MainGrid->ReturnCode == MainGrid->InCellReturnCode) {
-    switch (MainGrid->ReturnCode) {
+  if (MainGrid->LineSeparators.Code == MainGrid->LineSeparators.InCellCode) {
+    switch (MainGrid->LineSeparators.Code) {
       case TLineSeparator::Lf: mnLf->Checked = true; break;
       case TLineSeparator::Cr: mnCr->Checked = true; break;
       default: mnLfcr->Checked = true; break;
     }
-  } else if (MainGrid->ReturnCode == TLineSeparator::CrLf &&
-      MainGrid->InCellReturnCode == TLineSeparator::Lf) {
+  } else if (MainGrid->LineSeparators.Code == TLineSeparator::CrLf &&
+      MainGrid->LineSeparators.InCellCode == TLineSeparator::Lf) {
     mnLfInCell->Checked = true;
   } else {
     mnLfcr->Checked = false;
@@ -2919,26 +2917,20 @@ void __fastcall TfmMain::mnReturnCodeClick(TObject *Sender)
 {
   TMenuItem *menu = static_cast<TMenuItem *>(Sender);
 
-  TLineSeparator returnCode;
-  TLineSeparator inCellReturnCode;
+  TLineSeparators lineSeparators;
   if (menu == mnLf) {
-    returnCode = TLineSeparator::Lf;
-    inCellReturnCode = TLineSeparator::Lf;
+    lineSeparators = {TLineSeparator::Lf, TLineSeparator::Lf};
   } else if (menu == mnLfInCell) {
-    returnCode = TLineSeparator::CrLf;
-    inCellReturnCode = TLineSeparator::Lf;
+    lineSeparators = {TLineSeparator::CrLf, TLineSeparator::Lf};
   } else if (menu == mnCr) {
-    returnCode = TLineSeparator::Cr;
-    inCellReturnCode = TLineSeparator::Cr;
+    lineSeparators = {TLineSeparator::Cr, TLineSeparator::Cr};
   } else {
-    returnCode = TLineSeparator::CrLf;
-    inCellReturnCode = TLineSeparator::CrLf;
+    lineSeparators = {TLineSeparator::CrLf, TLineSeparator::CrLf};
   }
 
-  if (MainGrid->ReturnCode != returnCode
-      || MainGrid->InCellReturnCode != inCellReturnCode) {
-    MainGrid->ReturnCode = returnCode;
-    MainGrid->InCellReturnCode = inCellReturnCode;
+  if (MainGrid->LineSeparators.Code != lineSeparators.Code ||
+      MainGrid->LineSeparators.InCellCode != lineSeparators.InCellCode) {
+    MainGrid->LineSeparators = lineSeparators;
     MainGrid->Modified = true;
   }
 }

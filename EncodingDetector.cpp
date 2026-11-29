@@ -155,7 +155,7 @@ int DetectCharCode(byte *buf, int len, int def)
   return result;
 }
 //---------------------------------------------------------------------------
-TEncoding *TEncodingDetector::Detect(const String& fileName)
+TEncoding *TEncodingDetector::Detect(const String& fileName) const
 {
   if (!Enabled) {
     return DefaultEncoding;
@@ -174,6 +174,60 @@ TEncoding *TEncodingDetector::Detect(const String& fileName)
 
   return ToEncoding(
       DetectCharCode(bytes.data(), length, ToCharCode(DefaultEncoding)));
+}
+//---------------------------------------------------------------------------
+TLineSeparators TEncodingDetector::DetectLineSeparators(
+    const TCharArray &charArray, bool useQuote) const
+{
+  int crlf[2] = {0, 0};
+  int lf[2] = {0, 0};
+  int cr[2] = {0, 0};
+  int inCell = 0;
+  int len = charArray.Length;
+  for (int i = 0; i < len - 1; i++) {
+    wchar_t d = charArray[i];
+    if (d == L'\x0D') {
+      if (charArray[i + 1] == L'\x0A') {
+        crlf[inCell]++;
+        i++;
+      } else {
+        cr[inCell]++;
+      }
+    } else if (d == L'\x0A') {
+      lf[inCell]++;
+    } else if (useQuote && d == L'"') {
+      inCell = 1 - inCell;
+    }
+  }
+  if (len > 0) {
+    // LastChar
+    wchar_t d = charArray[len - 1];
+    if (d == L'\x0D') {
+      cr[inCell]++;
+    } else if (d == L'\x0A') {
+      lf[inCell]++;
+    }
+  }
+
+  TLineSeparators lineSeparators;
+  if (cr[0] > crlf[0] && cr[0] > lf[0]) {
+    lineSeparators.Code = TLineSeparator::Cr;
+  } else if (lf[0] > crlf[0]) {
+    lineSeparators.Code = TLineSeparator::Lf;
+  } else {
+    lineSeparators.Code = TLineSeparator::CrLf;
+  }
+
+  if (crlf[1] == 0 && lf[1] == 0 && cr[1] > 0) {
+    lineSeparators.InCellCode = TLineSeparator::Cr;
+  } else if (crlf[1] == 0 && lf[1] > 0 && cr[1] == 0) {
+    lineSeparators.InCellCode = TLineSeparator::Lf;
+  } else if (crlf[1] > 0 && lf[1] == 0 && cr[1] == 0) {
+    lineSeparators.InCellCode = TLineSeparator::CrLf;
+  } else {
+    lineSeparators.InCellCode = lineSeparators.Code;
+  }
+  return lineSeparators;
 }
 //---------------------------------------------------------------------------
 TEncoding *ToEncoding(int charCode)
