@@ -4,6 +4,7 @@
 #pragma hdrstop
 
 #include <Vcl.printers.hpp>
+#include <algorithm>
 #include "Letter.h"
 #include "AutoOpen.h"
 //---------------------------------------------------------------------------
@@ -11,10 +12,6 @@
 //---------------------------------------------------------------------------
 bool IsNumericChar(wchar_t c){
   return (c >= '0' && c <= '9');
-}
-//---------------------------------------------------------------------------
-double min(double a, double b){
-  return (a < b) ? a : b;
 }
 //---------------------------------------------------------------------------
 __fastcall TfmLetter::TfmLetter(TComponent* Owner)
@@ -250,7 +247,7 @@ for(int ibox=0; ibox<2; ibox++){
 
   int FE;
   if(Lng > 1) {
-    YItv = min(YItv, double(BoxBottom - BoxTop) / Lng);
+    YItv = std::min(YItv, static_cast<double>(BoxBottom - BoxTop) / Lng);
   }
   Canvas->Font->Height = ((YItv * 2) - 0.25) * mmPt;
 

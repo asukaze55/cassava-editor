@@ -1,13 +1,9 @@
 ﻿//---------------------------------------------------------------------------
 #pragma hdrstop
+#include <algorithm>
 #include "EncodingDetector.h"
 //---------------------------------------------------------------------------
 typedef void funcNext(byte b, int i, int &error, int &hit, int &flag);
-//---------------------------------------------------------------------------
-static inline int min(int a, int b)
-{
-  return (a < b ? a : b);
-}
 //---------------------------------------------------------------------------
 void SJIS_Next(byte b, int i, int &error, int &hit, int &flag)
 {
@@ -167,7 +163,7 @@ TEncoding *TEncodingDetector::Detect(const String& fileName)
 
   std::unique_ptr<TFileStream> file =
       std::make_unique<TFileStream>(fileName, fmOpenRead|fmShareDenyNone);
-  int length = min(file->Size, 1024);
+  int length = static_cast<int>(std::min<__int64>(file->Size, 1024));
   if (length == 0) {
     return DefaultEncoding;
   }

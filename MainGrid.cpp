@@ -4,6 +4,7 @@
 #pragma hdrstop
 
 #include <Vcl.clipbrd.hpp>
+#include <algorithm>
 #include <shellapi.h>
 #include <string.h>
 #include <process.h>
@@ -18,16 +19,6 @@
 #include "Macro.h"
 #include "MainGrid.h"
 #include "PasteDlg.h"
-//---------------------------------------------------------------------------
-static inline int min(int a, int b)
-{
-  return (a < b ? a : b);
-}
-//---------------------------------------------------------------------------
-static inline int max(int a, int b)
-{
-  return (a > b ? a : b);
-}
 //---------------------------------------------------------------------------
 static inline String boolToStr(bool value)
 {
@@ -167,7 +158,7 @@ TRect TMainGrid::DrawTextRect(TCanvas *Canvas, TRect Rect,
     Canvas->TextRect(R, R.Left, y, Str.SubString(drawIndex, Str.Length()));
   }
   y += textHeight + (2 * TBMargin);
-  return TRect(0, 0, maxWidth, min(y, Rect.Bottom) - Rect.Top);
+  return TRect(0, 0, maxWidth, std::min<int>(y, Rect.Bottom) - Rect.Top);
 }
 //---------------------------------------------------------------------------
 static bool FindHit(const String& CellText, int x, int y);
@@ -563,7 +554,7 @@ void TMainGrid::SetWidth(int i)
   int WMax = 0;                     //その列で幅の最大値
   if(i==0 && ShowRowCounter){
     if(DataBottom >= 0){
-      ColWidths[i] = max(MinColWidth,
+      ColWidths[i] = std::max(MinColWidth,
         TextWidth(Canvas, String(DataBottom)) + (2 * LRMargin));
     }else{
       ColWidths[i] = MinColWidth;
@@ -578,10 +569,10 @@ void TMainGrid::SetWidth(int i)
     b = DataBottom;
   }else{
     t = TopRow;
-    b = min(TopRow + VisibleRowCount, RowCount);
+    b = std::min(TopRow + VisibleRowCount, RowCount);
   }
   for(int j=t; j <= b; j++){
-    WMax = max(WMax, TextWidth(Canvas, GetCellToDraw(i, j).text));
+    WMax = std::max(WMax, TextWidth(Canvas, GetCellToDraw(i, j).text));
   }
   if(WMax > 0){ WMax += 2 * LRMargin; }
   if(WMax < MinColWidth){ //狭すぎないように
@@ -616,19 +607,19 @@ void TMainGrid::SetHeight(int j, bool useMaxRowHeightLines)
     maxRowHeight -= (RowHeights[y] + 1);
   }
   if (useMaxRowHeightLines) {
-    maxRowHeight = min(maxRowHeight,
+    maxRowHeight = std::min<int>(maxRowHeight,
         (Canvas->TextHeight(L"あ") * MaxRowHeightLines)
             + (CellLineMargin * (MaxRowHeightLines - 1))
             + (2 * TBMargin));
   }
 
   int HMax = DefaultRowHeight;
-  int right = min(LeftCol + VisibleColCount, ColCount);
+  int right = std::min(LeftCol + VisibleColCount, ColCount);
   for (int i = LeftCol; i <= right; i++) {
     TRect MaxRect(0, 0, ColWidths[i] - (2 * LRMargin), maxRowHeight);
     String str = GetCellToDraw(i, j).text;
     TRect R = DrawTextRect(Canvas, MaxRect, str, WordWrap, true);
-    HMax = max(HMax, R.Bottom);
+    HMax = std::max<int>(HMax, R.Bottom);
   }
   RowHeights[j] = HMax;
 }
@@ -640,7 +631,7 @@ void TMainGrid::SetHeight()
     SetHeight(i, true);
   }
 
-  int RC = min(TopRow + VisibleRowCount, RowCount);
+  int RC = std::min(TopRow + VisibleRowCount, RowCount);
   for(int i=TopRow; i < RC; i++)
   {
     SetHeight(i, true);
@@ -666,7 +657,7 @@ void TMainGrid::CompactWidth(std::vector<int>& Widths, int WindowSize,
     i--;
     sum -= (sortedWidths[i] - sortedWidths[i - 1]) * (sortedWidths.size() - i);
   }
-  int bigColSize = max(Minimum,
+  int bigColSize = std::max<int>(Minimum,
       sortedWidths[i - 1] + (WindowSize - sum) / (sortedWidths.size() - i));
   for (int x = DataLeft; x <= DataRight; x++) {
     if (Widths[x] >= sortedWidths[i]) {
@@ -682,7 +673,7 @@ void TMainGrid::ShowAllColumn()
       ClientWidth - 16 - (DataRight - DataLeft + 1) * GridLineWidth;
 
   if (ShowRowCounter) {
-    widths[0] = max(MinColWidth,
+    widths[0] = std::max(MinColWidth,
         TextWidth(Canvas, GetCellToDraw(0, DataBottom).text) + (2 * LRMargin));
     windowSize -= widths[0];
   }
@@ -694,15 +685,16 @@ void TMainGrid::ShowAllColumn()
     bottom = DataBottom;
   } else {
     top = TopRow;
-    bottom = min(TopRow + VisibleRowCount, RowCount);
+    bottom = std::min(TopRow + VisibleRowCount, RowCount);
   }
 
   for (int i = DataLeft; i <= DataRight; i++) {
     int maxWidth = 0;
     for (int j = top; j <= bottom; j++) {
-      maxWidth = max(maxWidth, TextWidth(Canvas, GetCellToDraw(i, j).text));
+      maxWidth =
+          std::max(maxWidth, TextWidth(Canvas, GetCellToDraw(i, j).text));
     }
-    widths[i] = max(MinColWidth, maxWidth + (2 * LRMargin));
+    widths[i] = std::max(MinColWidth, maxWidth + (2 * LRMargin));
   }
   for (int i = DataRight + 1; i < ColCount; i++) {
     widths[i] = MinColWidth;
@@ -821,8 +813,8 @@ void TMainGrid::SetDataRightBottom(int rx, int by, bool updateTableSize)
   int oldRight = DataRight;
   int oldBottom = DataBottom;
 
-  FDataRight = max(rx, 1);
-  FDataBottom = max(by, 1);
+  FDataRight = std::max(rx, 1);
+  FDataBottom = std::max(by, 1);
   if(updateTableSize){
     int cc = rx + 2;
     if(cc <= Col){ cc = Col + 1; }
@@ -992,7 +984,7 @@ void TMainGrid::LoadFromFile(const String& FileName, TEncoding *encoding,
 {
   std::unique_ptr<TFileStream> File =
       std::make_unique<TFileStream>(FileName, fmOpenRead|fmShareDenyNone);
-  int bufLength = min(File->Size, 1024);
+  int bufLength = static_cast<int>(std::min<__int64>(File->Size, 1024));
   Clear();
   if (bufLength == 0) {
     Modified = false;
@@ -1092,11 +1084,11 @@ void TMainGrid::PasteCSV(const std::vector<std::vector<String>>& Row, int Left,
   int selRight = Selection.Right;
   int iEnd = ClipRows;
   if (PasteOption == TPasteOption::Crop) {
-    int bottom = min(selBottom, Top + ClipRows - 1);
+    int bottom = std::min(selBottom, Top + ClipRows - 1);
     if (DataBottom < bottom) {
       InsertRow(DataBottom + 1, bottom);
     }
-    int right = min(selRight, Left + ClipCols - 1);
+    int right = std::min(selRight, Left + ClipCols - 1);
     if (DataRight < right) {
       InsertColumn(DataRight + 1, right);
     }
@@ -1132,7 +1124,7 @@ void TMainGrid::PasteCSV(const std::vector<std::vector<String>>& Row, int Left,
         ? i % ClipRows : i;
     int jEnd = Row[ii].size();
     if (PasteOption == TPasteOption::Crop) {
-      jEnd = min(selRight - Left + 1, jEnd);
+      jEnd = std::min(selRight - Left + 1, jEnd);
     } else if (PasteOption == TPasteOption::Repeat) {
       jEnd = selRight - Left + 1;
     }
@@ -1360,7 +1352,7 @@ void TMainGrid::PasteFromClipboard(TPasteOption Option,
         row[0] == "") {
       break;
     }
-    ClipColCount = max(row.size(), ClipColCount);
+    ClipColCount = std::max<int>(row.size(), ClipColCount);
     data.push_back(std::move(row));
   }
   int ClipRowCount = data.size();
@@ -1851,8 +1843,8 @@ void TMainGrid::ChangeRowCount(int Count)
       Rows[i]->Clear();
     }
   } else if (Count < RowCount) {
-    RowCount = max(Count, 5);
-    for (int i = max(Count, 0); i < RowCount; i++) {
+    RowCount = std::max(Count, 5);
+    for (int i = std::max(Count, 0); i < RowCount; i++) {
       Rows[i]->Clear();
     }
   }
@@ -1867,8 +1859,8 @@ void TMainGrid::ChangeColCount(int Count)
       Cols[i]->Clear();
     }
   } else if (Count < ColCount) {
-    ColCount = max(Count, 5);
-    for (int i = max(Count, 0); i < ColCount; i++) {
+    ColCount = std::max(Count, 5);
+    for (int i = std::max(Count, 0); i < ColCount; i++) {
       Cols[i]->Clear();
     }
   }
@@ -1888,8 +1880,8 @@ void TMainGrid::InsertRow(int Top, int Bottom)
   }
   UndoList->Lock();
   int addingRows = Bottom - Top + 1;
-  FDataBottom = max(FDataBottom + addingRows, Bottom);
-  int updatedRowCount = max(FDataBottom + 2, Row + addingRows+ 1);
+  FDataBottom = std::max(FDataBottom + addingRows, Bottom);
+  int updatedRowCount = std::max(FDataBottom + 2, Row + addingRows+ 1);
   if (RowCount < updatedRowCount) {
     ChangeRowCount(updatedRowCount);
   }
@@ -1914,8 +1906,8 @@ void TMainGrid::InsertColumn(int Left, int Right)
   }
   UndoList->Lock();
   int addingCols = Right - Left + 1;
-  FDataRight = max(FDataRight + addingCols, Right);
-  int updatdColCount = max(FDataRight + 2, Col + addingCols + 1);
+  FDataRight = std::max(FDataRight + addingCols, Right);
+  int updatdColCount = std::max(FDataRight + 2, Col + addingCols + 1);
   if (ColCount < updatdColCount) {
     ChangeColCount(updatdColCount);
   }
@@ -2142,7 +2134,7 @@ void TMainGrid::ConnectCell()
       Row = DataBottom;
       Col = DataRight;
     }else if(C > FixedCols && C > GetRowDataRight(Row)){
-      Col = max(GetRowDataRight(Row), FixedCols);
+      Col = std::max(GetRowDataRight(Row), FixedCols);
     }else if(C > FixedCols){ //カンマの削除
       String str = Cells[C - 1][Row] + Cells[C][Row];
       DeleteCells_Left(C, C, Row, Row, false);
@@ -2265,7 +2257,7 @@ void TMainGrid::InsertCells_Right(long Left, long Right, long Top, long Bottom)
   }
 
   std::unique_ptr<TStringList> Temp = std::make_unique<TStringList>();
-  int iEnd = min(Bottom, DataBottom);
+  int iEnd = std::min<int>(Bottom, DataBottom);
   for (int i = Top; i <= iEnd; i++) {
     Temp->Assign(Rows[i]);
     for (int j = Left; j <= Right; j++) {
@@ -2309,7 +2301,7 @@ void TMainGrid::InsertCells_Down(long Left, long Right, long Top, long Bottom)
   }
 
   std::unique_ptr<TStringList> Temp = std::make_unique<TStringList>();
-  int iEnd = min(Right, DataRight);
+  int iEnd = std::min<int>(Right, DataRight);
   for (int i = Left; i <= iEnd; i++) {
     Temp->Assign(Cols[i]);
     for(int j = Top; j <= Bottom; j++) {
@@ -2332,9 +2324,9 @@ void TMainGrid::DeleteCells_Left(long Left, long Right, long Top, long Bottom,
 {
   UndoList->Push();
   std::unique_ptr<TStringList> Temp = std::make_unique<TStringList>();
-  for (int i = Top; i <= min(Bottom, RowCount - 1); i++) {
+  for (int i = Top; i <= std::min<int>(Bottom, RowCount - 1); i++) {
     Temp->Assign(Rows[i]);
-    for (int j = Left; j <= min(Right, Temp->Count - 1); j++) {
+    for (int j = Left; j <= std::min<int>(Right, Temp->Count - 1); j++) {
       Temp->Delete(Left);
       Temp->Add("");
       UndoList->ChangeCell(RXtoAX(j), RYtoAY(i), Cells[j][i], "",
@@ -2359,9 +2351,9 @@ void TMainGrid::DeleteCells_Up(long Left, long Right, long Top, long Bottom,
 {
   UndoList->Push();
   std::unique_ptr<TStringList> Temp = std::make_unique<TStringList>();
-  for (int i = Left; i <= min(Right, ColCount - 1); i++) {
+  for (int i = Left; i <= std::min<int>(Right, ColCount - 1); i++) {
     Temp->Assign(Cols[i]);
-    for (int j = Top; j <= min(Bottom, Temp->Count - 1) ; j++) {
+    for (int j = Top; j <= std::min<int>(Bottom, Temp->Count - 1); j++) {
       Temp->Delete(Top);
       Temp->Add("");
       UndoList->ChangeCell(RXtoAX(i), RYtoAY(j), Cells[i][j], "",
@@ -2391,10 +2383,10 @@ void TMainGrid::SetSelection(long Left, long Right, long Top, long Bottom)
   if(Bottom < FixedRows) Bottom = FixedRows;
 
   if (Left >= ColCount || Right >= ColCount) {
-    ChangeColCount(max(Left, Right) + 2);
+    ChangeColCount(std::max(Left, Right) + 2);
   }
   if (Top >= RowCount || Bottom >= RowCount) {
-    ChangeRowCount(max(Top, Bottom) + 2);
+    ChangeRowCount(std::max(Top, Bottom) + 2);
   }
 
   if(Left==Right && Top==Bottom && AlwaysShowEditor){
