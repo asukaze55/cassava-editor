@@ -928,7 +928,7 @@ void GetReturnCode(const DynamicArray<wchar_t> &charBuffer, bool useQuote,
       }
     } else if (d == L'\x0A') {
       lf[inCell]++;
-    } else if (d == L'"') {
+    } else if (useQuote && d == L'"') {
       inCell = 1 - inCell;
     }
   }
