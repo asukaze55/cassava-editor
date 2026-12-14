@@ -208,8 +208,7 @@ int TfmPrint::PrintPage(TCanvas *Canvas, int Width, int Height, int Top,
 void __fastcall TfmPrint::btnFontClick(TObject *Sender)
 {
   dlgFont->Font = Printer()->Canvas->Font;
-  if(dlgFont->Execute())
-  {
+  if (dlgFont->Execute(Handle)) {
     Printer()->Canvas->Font = dlgFont->Font;
     lblFont->Caption = Printer()->Canvas->Font->Name + "    " +
                        Printer()->Canvas->Font->Size + " pt";
@@ -218,7 +217,7 @@ void __fastcall TfmPrint::btnFontClick(TObject *Sender)
 //---------------------------------------------------------------------------
 void __fastcall TfmPrint::btnPrintClick(TObject *Sender)
 {
-  if (dlgPrinter->Execute()) {
+  if (dlgPrinter->Execute(Handle)) {
     PrintOut();
     ModalResult = mrOk;
   }

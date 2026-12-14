@@ -83,7 +83,7 @@ void __fastcall TfrOptionLaunch::sbReferClick(TObject *Sender)
   }
 
   dlgOpen->FileName = Launch->Text;
-  if(dlgOpen->Execute()){
+  if (dlgOpen->Execute(Handle)) {
     Launch->Text = dlgOpen->FileName;
   }
 }

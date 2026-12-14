@@ -375,7 +375,7 @@ void __fastcall TfmLetter::btnPrintClick(TObject *Sender)
     return;
   }
 
-  if (dlgPrinter->Execute()) {
+  if (dlgPrinter->Execute(Handle)) {
     PrintOut();
   }
 }
@@ -383,8 +383,7 @@ void __fastcall TfmLetter::btnPrintClick(TObject *Sender)
 void __fastcall TfmLetter::btnSaveClick(TObject *Sender)
 {
   dlgSave->FileName = fmMain->Pref->Path + "Auto.dat";
-  if(dlgSave->Execute())
-  {
+  if (dlgSave->Execute(Handle)) {
     DataSave(dlgSave->FileName);
   }
 }
@@ -446,8 +445,7 @@ void TfmLetter::DataSave(String FileName)
 void __fastcall TfmLetter::btnReadClick(TObject *Sender)
 {
   dlgOpen->FileName = fmMain->Pref->Path + "Auto.dat";
-  if(dlgOpen->Execute())
-  {
+  if (dlgOpen->Execute(Handle)) {
     DataRead(dlgOpen->FileName);
     UpdatePreviewImage(Sender);
   }

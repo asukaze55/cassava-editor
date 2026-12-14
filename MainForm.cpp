@@ -1283,20 +1283,20 @@ void TfmMain::OpenFile(String OpenFileName, int CharCode,
 //---------------------------------------------------------------------------
 void __fastcall TfmMain::mnOpenClick(TObject *Sender)
 {
-  if(MakeNewWindow){
+  if (MakeNewWindow) {
     dlgOpen->Options << ofAllowMultiSelect;
-    if(dlgOpen->Execute()){
+    if (dlgOpen->Execute(Handle)) {
       WriteIni(true);
       TStrings *files = dlgOpen->Files;
-      for(int i=0; i<files->Count; i++){
+      for (int i = 0; i < files->Count; i++) {
         _wspawnl(P_NOWAITO, ParamStr(0).c_str(), ParamStr(0).c_str(),
             ((String)"\"" + files->Strings[i] + "\"").c_str(), nullptr);
       }
     }
     dlgOpen->Options >> ofAllowMultiSelect;
-  }else{
-    if(IfModifiedThenSave()) {
-      if(dlgOpen->Execute()) {
+  } else {
+    if (IfModifiedThenSave()) {
+      if (dlgOpen->Execute(Handle)) {
         int index = dlgOpen->FilterIndex - 1;
         const TTypeOption *format =
             (index > 0 && index < TypeList.Count)
@@ -1496,7 +1496,7 @@ void __fastcall TfmMain::mnSaveAsClick(TObject *Sender)
   }
 
   dlgSave->FilterIndex = TypeList.IndexOf(MainGrid->TypeOption) + 1;
-  if (dlgSave->Execute()) {
+  if (dlgSave->Execute(Handle)) {
     String fileName = dlgSave->FileName;
     int typeIndex = dlgSave->FilterIndex - 1;
     TTypeOption *typeOption = TypeList.Items(typeIndex);
@@ -1637,7 +1637,7 @@ void __fastcall TfmMain::mnExportClick(TObject *Sender)
   dlgSave->Filter = strFilter;
   dlgSave->InitialDir = ExtractFilePath(dlgSave->FileName);
   dlgSave->FileName = ChangeFileExt(ExtractFileName(dlgSave->FileName), "");
-  if(dlgSave->Execute()){
+  if (dlgSave->Execute(Handle)) {
     dlgSave->Filter = strOrgFilter;
     String type = types->Strings[dlgSave->FilterIndex - 1];
     if(ExtractFileExt(dlgSave->FileName) == ""){
@@ -2225,8 +2225,7 @@ void TfmMain::SetGridFont(TFont *AFont)
 void __fastcall TfmMain::mnFontClick(TObject *Sender)
 {
   dlgFont->Font = MainGrid->Font;
-  if(dlgFont->Execute())
-  {
+  if (dlgFont->Execute(Handle)) {
     SetGridFont(dlgFont->Font);
   }
 }
@@ -2567,7 +2566,7 @@ void __fastcall TfmMain::mnMacroExecuteClick(TObject *Sender)
     }
     dlgOpenMacro->InitialDir = path;
   }
-  if (dlgOpenMacro->Execute()) {
+  if (dlgOpenMacro->Execute(Handle)) {
     String CmsFile = dlgOpenMacro->FileName;
     dlgOpenMacro->InitialDir = ExtractFilePath(CmsFile);
     dlgOpenMacro->FileName = ExtractFileName(CmsFile);

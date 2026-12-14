@@ -73,7 +73,7 @@ void __fastcall TfrOptionView::btnFontClick(TObject *Sender)
 {
   TFontDialog *dlgFont = new TFontDialog(this);
   dlgFont->Font = stFont->Font;
-  if(dlgFont->Execute()){
+  if (dlgFont->Execute(Handle)) {
     stFont->Font = dlgFont->Font;
     stFont->Caption = stFont->Font->Name + " (" + stFont->Font->Size + ")";
     frOptionColor->cbFgColor->Selected = stFont->Font->Color;
