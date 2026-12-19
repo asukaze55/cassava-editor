@@ -234,7 +234,7 @@ void __fastcall TfmKey::btnSaveClick(TObject *Sender)
 {
   UpdateChange();
 
-  if (dlgSave->Execute()) {
+  if (dlgSave->Execute(Handle)) {
     String KeyFileName = dlgSave->FileName;
     if (ExtractFileExt(KeyFileName) == "") {
       KeyFileName += ".csv";
@@ -250,7 +250,7 @@ void __fastcall TfmKey::btnSaveClick(TObject *Sender)
 //---------------------------------------------------------------------------
 void __fastcall TfmKey::btnOpenClick(TObject *Sender)
 {
-  if (dlgOpen->Execute()) {
+  if (dlgOpen->Execute(Handle)) {
     String KeyFileName = dlgOpen->FileName;
     if (ExtractFileExt(KeyFileName) == "") {
       KeyFileName += ".csv";

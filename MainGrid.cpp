@@ -902,7 +902,7 @@ void GetReturnCode(const TCharArray &charArray, bool useQuote,
       }
     } else if (d == L'\x0A') {
       lf[inCell]++;
-    } else if (d == L'"') {
+    } else if (useQuote && d == L'"') {
       inCell = 1 - inCell;
     }
   }

@@ -73,7 +73,7 @@ void __fastcall TfrOptionView::btnFontClick(TObject *Sender)
 {
   std::unique_ptr<TFontDialog> dlgFont = std::make_unique<TFontDialog>(nullptr);
   dlgFont->Font = stFont->Font;
-  if(dlgFont->Execute()){
+  if (dlgFont->Execute(Handle)) {
     stFont->Font = dlgFont->Font;
     stFont->Caption = stFont->Font->Name + " (" + stFont->Font->Size + ")";
     fmOption->frOptionColor->cbFgColor->Selected = stFont->Font->Color;
