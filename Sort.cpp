@@ -14,7 +14,7 @@ __fastcall TfmSort::TfmSort(TComponent* Owner)
   cbNumSort->Checked = fmMain->SortByNumber;
   cbCaseSensitive->Checked = !(fmMain->SortIgnoreCase);
   cbZenhanSensitive->Checked = !(fmMain->SortIgnoreZenhan);
-  rgSortDirection->ItemIndex = fmMain->SortDirection;
+  rgSortDirection->ItemIndex = static_cast<int>(fmMain->SortOrder);
 }
 //---------------------------------------------------------------------------
 void __fastcall TfmSort::FormClose(TObject *Sender, TCloseAction &Action)
@@ -22,7 +22,7 @@ void __fastcall TfmSort::FormClose(TObject *Sender, TCloseAction &Action)
   fmMain->SortByNumber = cbNumSort->Checked;
   fmMain->SortIgnoreCase = !(cbCaseSensitive->Checked);
   fmMain->SortIgnoreZenhan = !(cbZenhanSensitive->Checked);
-  fmMain->SortDirection = rgSortDirection->ItemIndex;
+  fmMain->SortOrder = static_cast<TSortOrder>(rgSortDirection->ItemIndex);
 }
 //---------------------------------------------------------------------------
 void __fastcall TfmSort::btnSortClick(TObject *Sender)
@@ -32,7 +32,7 @@ void __fastcall TfmSort::btnSortClick(TObject *Sender)
   int r = udSortRight->Position;
   int b = udSortBottom->Position;
   int c = udSortCol->Position;
-  bool d = (rgSortDirection->ItemIndex == 0);
+  TSortOrder order = static_cast<TSortOrder>(rgSortDirection->ItemIndex);
   if(t > b || l > r){
     if(t > b){ seSortTop->Text  = b; seSortBottom->Text = t; }
     if(l > r){ seSortLeft->Text = r; seSortRight->Text  = l; }
@@ -45,8 +45,8 @@ void __fastcall TfmSort::btnSortClick(TObject *Sender)
     r = fmMain->MainGrid->ColCount - 1;
   }
   fmMain->MainGrid->Invalidate();
-  fmMain->MainGrid->Sort(l,t,r,b,c,d, cbNumSort->Checked,
-    !(cbCaseSensitive->Checked), !(cbZenhanSensitive->Checked));
+  fmMain->MainGrid->Sort(l, t, r, b, c, order, cbNumSort->Checked,
+      !(cbCaseSensitive->Checked), !(cbZenhanSensitive->Checked));
   fmMain->MainGrid->Repaint();
 
   fmMain->MainGrid->SetFocus();

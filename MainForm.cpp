@@ -428,7 +428,7 @@ void TfmMain::ReadIni()
   SortByNumber = ini.ReadBool("Mode", "SortByNumber", true);
   SortIgnoreCase = ini.ReadBool("Mode", "SortIgnoreCase", false);
   SortIgnoreZenhan = ini.ReadBool("Mode", "SortIgnoreZenhan", false);
-  SortDirection = ini.ReadInteger("Mode", "SortDirection", 0);
+  SortOrder = ini.ReadEnum("Mode", "SortDirection", TSortOrder::Ascending);
   EncodingDetector.Enabled = ini.ReadBool("Mode", "CheckKanji", true);
   EncodingDetector.DefaultEncoding =
       ToEncoding(ini.ReadInteger("Mode", "DefaultCharCode", CHARCODE_UTF8));
@@ -601,7 +601,7 @@ void TfmMain::WriteIni(bool PosSlide)
     ini.WriteBool("Mode", "SortByNumber", SortByNumber);
     ini.WriteBool("Mode", "SortIgnoreCase", SortIgnoreCase);
     ini.WriteBool("Mode", "SortIgnoreZenhan", SortIgnoreZenhan);
-    ini.WriteBool("Mode", "SortDirection", SortDirection);
+    ini.WriteEnum("Mode", "SortDirection", SortOrder);
     ini.WriteBool("Mode", "CheckKanji", EncodingDetector.Enabled);
     ini.WriteInteger("Mode", "DefaultCharCode",
         ToCharCode(EncodingDetector.DefaultEncoding));

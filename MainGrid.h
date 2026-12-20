@@ -49,6 +49,11 @@ enum class TPasteOption : int {
   InsertCol = 12
 };
 //---------------------------------------------------------------------------
+enum class TSortOrder : int {
+  Ascending = 0,
+  Descending = 1
+};
+//---------------------------------------------------------------------------
 enum class TTextAlignment : int {
   Left = 0,
   NumRight = 1
@@ -274,7 +279,7 @@ public:
     bool IsNumber(const String& Str);
     bool IsNumberAtACell(int X, int Y){ return IsNumber(GetACells(X,Y)); };
     void Sort(int SLeft, int STop, int SRight, int SBottom, int SCol,
-              bool Ascending, bool NumSort, bool IgnoreCase, bool IgnoreZenhan);
+        TSortOrder Order, bool NumSort, bool IgnoreCase, bool IgnoreZenhan);
     double GetSum(int l, int t, int r, int b, int *Count = nullptr);
     double GetAvr(int l, int t, int r, int b);
     void CopySum();

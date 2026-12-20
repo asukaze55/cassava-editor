@@ -451,7 +451,7 @@ public:     // ユーザー宣言
   bool SortByNumber;
   bool SortIgnoreCase;
   bool SortIgnoreZenhan;
-  int SortDirection;
+  TSortOrder SortOrder;
 
   String PrintFontName;
   int PrintFontSize;

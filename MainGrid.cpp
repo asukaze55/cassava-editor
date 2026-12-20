@@ -1440,7 +1440,7 @@ struct StringData {
 };
 //---------------------------------------------------------------------------
 void TMainGrid::Sort(int SLeft, int STop, int SRight, int SBottom, int SCol,
-  bool Ascending, bool NumSort, bool IgnoreCase, bool IgnoreZenhan)
+  TSortOrder Order, bool NumSort, bool IgnoreCase, bool IgnoreZenhan)
 {
   UndoList->Push();
   std::vector<StringData> stringList;
@@ -1484,7 +1484,8 @@ void TMainGrid::Sort(int SLeft, int STop, int SRight, int SBottom, int SCol,
     if (y > nonEmptyBottom) {
       data = &emptyList[y - nonEmptyBottom - 1];
     } else {
-      int index = Ascending ? y - STop : nonEmptyBottom - y;
+      int index =
+          (Order == TSortOrder::Descending) ? nonEmptyBottom - y : y - STop;
       if (index < numberList.size()) {
         data = &numberList[index].Data;
       } else {
@@ -1498,8 +1499,9 @@ void TMainGrid::Sort(int SLeft, int STop, int SRight, int SBottom, int SCol,
 
   UndoList->Pop(String(L"Sort(") + RXtoAX(SLeft) + L", " + RYtoAY(STop) + L", "
       + RXtoAX(SRight) + L", " + RYtoAY(SBottom) + L", " + RXtoAX(SCol) + L", "
-      + boolToStr(!Ascending) + L", " + boolToStr(NumSort) + L", "
-      + boolToStr(IgnoreCase) + L", " + boolToStr(IgnoreZenhan) + L");");
+      + boolToStr(Order == TSortOrder::Descending) + L", "
+      + boolToStr(NumSort) + L", " + boolToStr(IgnoreCase) + L", "
+      + boolToStr(IgnoreZenhan) + L");");
   Modified = true;
 }
 //---------------------------------------------------------------------------

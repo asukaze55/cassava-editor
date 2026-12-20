@@ -227,11 +227,11 @@ public:
     grid->ChangeColCount(count);
   }
 
-  void Sort(int left, int top, int right, int bottom, int col,
-            bool direction, bool numSort, bool ignoreCase, bool ignoreZenhan) {
+  void Sort(int left, int top, int right, int bottom, int col, TSortOrder order,
+      bool numSort, bool ignoreCase, bool ignoreZenhan) {
     ApplyPendingChanges();
-    grid->Sort(rx(left), ry(top), rx(right), ry(bottom), rx(col),
-               !direction, numSort, ignoreCase, ignoreZenhan);
+    grid->Sort(rx(left), ry(top), rx(right), ry(bottom), rx(col), order,
+        numSort, ignoreCase, ignoreZenhan);
   }
 
   int ReplaceAll(const String& find, const String& replace, int left, int top,
@@ -1564,12 +1564,13 @@ void TMacro::ExecFnc(String s)
     int right = (paramCount > 2 ? params[2].Val() : env.Grid->GetRight());
     int bottom = (paramCount > 3 ? params[3].Val() : env.Grid->GetBottom());
     int col = (paramCount > 4 ? params[4].Val() : left);
-    bool direction = (paramCount > 5 ? params[5].Val() : false);
+    TSortOrder order = (paramCount > 5 && params[5].Val()
+        ? TSortOrder::Descending : TSortOrder::Ascending);
     bool numSort = (paramCount > 6 ? params[6].Val() : false);
     bool ignoreCase = (paramCount > 7 ? params[7].Val() : false);
     bool ignoreZenhan = (paramCount > 8 ? params[8].Val() : false);
-    env.Grid->Sort(left, top, right, bottom, col, direction, numSort,
-        ignoreCase, ignoreZenhan);
+    env.Grid->Sort(left, top, right, bottom, col, order, numSort, ignoreCase,
+        ignoreZenhan);
   } else if (s == "ReplaceAll" &&
       (paramCount == 2 || paramCount == 5 || paramCount == 9)) {
     RegExp regExp = ParseRegExp(params[0]);
