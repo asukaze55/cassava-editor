@@ -241,6 +241,11 @@
   <td>-</td>
 </tr>
 <tr>
+  <td>DeleteFile(filename)</td>
+  <td>filename という名前のファイルを削除します。成功した場合は 1 を、失敗した場合は 0 を返します。</td>
+  <td>2.9.0</td>
+</tr>
+<tr>
   <td>DeleteRow(t, b);</td>
   <td>t 行目から b 行目までを削除します。</td>
   <td>2.0.0</td>
@@ -414,6 +419,11 @@
   <td>GetStatusBarWidth(x)</td>
   <td>x 番目の領域の幅を取得します。</td>
   <td>1.6.0</td>
+</tr>
+<tr>
+  <td>GetTempPath()</td>
+  <td>一時ファイルを格納するフォルダのパスを返します。フォルダの取得に失敗した場合は空の文字列が返されます。それ以外の場合、必ず「\」で終わる文字列が返されます。</td>
+  <td>2.9.0</td>
 </tr>
 <tr>
   <td>GetYear()</td>

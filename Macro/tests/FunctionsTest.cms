@@ -215,6 +215,12 @@ class FunctionsTest {
     assert.that(SelRight).isEqualTo(4);
     assert.that(SelBottom).isEqualTo(5);
 
+    tempFile = GetTempPath() + "cassava-test.csv";
+    WriteToFile("", tempFile);
+    assert.that(FileExists(tempFile)).isTrue();
+    assert.that(DeleteFile(tempFile)).isTrue();
+    assert.that(FileExists(tempFile)).isFalse();
+
     Clear();
   }
 }

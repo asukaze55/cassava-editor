@@ -3,6 +3,7 @@
 #include "MainForm.h"
 #pragma hdrstop
 
+#include <System.IOUtils.hpp>
 #include <boost\regex.hpp>
 #include <cmath>
 #include <dialogs.hpp>
@@ -1148,13 +1149,21 @@ void TMacro::ExecFnc(String s)
     Time().DecodeTime(&hours, &minutes, &seconds, &msec);
     Stack.emplace_back(seconds);
   } else if (s == "GetFilePath" && paramCount == 0) {
-    String Path = ExtractFilePath(fmMain->FileName);
-    if (Path != "" && (*(Path.LastChar()) != '\\')) { Path += '\\'; }
-    Stack.emplace_back(Path);
+    String path = ExtractFilePath(fmMain->FileName);
+    if (path != "" && *path.LastChar() != L'\\') {
+      path += '\\';
+    }
+    Stack.emplace_back(path);
   } else if (s == "GetFileName" && paramCount == 0) {
     Stack.emplace_back(ExtractFileName(fmMain->FileName));
   } else if (s == "GetSettingPath" && paramCount == 0) {
     Stack.emplace_back(fmMain->Pref->Path);
+  } else if (s == "GetTempPath" && paramCount == 0) {
+    String path = TPath::GetTempPath();
+    if (path != "" && *path.LastChar() != L'\\') {
+      path += '\\';
+    }
+    Stack.emplace_back(path);
   } else if (s == "GetStatusBarCount" && paramCount == 0) {
     Stack.emplace_back(fmMain->StatusBar->Panels->Count - 1);
   } else if (s == "SetStatusBarCount" && paramCount == 1) {
@@ -1543,6 +1552,11 @@ void TMacro::ExecFnc(String s)
     }
     env.Grid->ApplyPendingChanges();
     fmMain->Export(params[0].Str(), params[1].Str());
+  } else if (s == "DeleteFile" && paramCount == 1) {
+    if (env.ReadOnly) {
+      throw MacroException("Can't delete files.", ME_SECURITY);
+    }
+    Stack.emplace_back(DeleteFile(params[0].Str()) ? 1 : 0);
   } else if (s == "FileExists" && paramCount == 1) {
     Stack.emplace_back(FileExists(params[0].Str()) ? 1 : 0);
   } else if (s == "WriteToFile" && paramCount == 2) {
