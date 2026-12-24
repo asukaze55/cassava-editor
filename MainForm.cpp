@@ -1648,8 +1648,8 @@ void TfmMain::Export(const String& filename, const String& type)
       TEncoding *encoding = MainGrid->Encoding;
       TReturnCode returnCode = MainGrid->ReturnCode;
       TReturnCode inCellReturnCode = MainGrid->InCellReturnCode;
-      bool addBom = MainGrid->AddBom;
-      EncodedWriter encodedWriter(out.get(), encoding, addBom);
+      bool useBom = MainGrid->UseBom;
+      EncodedWriter encodedWriter(out.get(), encoding, useBom);
       std::set<String> checkedMenus = GetCheckedMenus();
 
       MacroExec(CmsFile, &encodedWriter);
@@ -1658,7 +1658,7 @@ void TfmMain::Export(const String& filename, const String& type)
       MainGrid->Encoding = encoding;
       MainGrid->ReturnCode = returnCode;
       MainGrid->InCellReturnCode = inCellReturnCode;
-      MainGrid->AddBom = addBom;
+      MainGrid->UseBom = useBom;
     } catch(Exception *e) {
       Application->MessageBox(e->Message.c_str(),
                               L"Cassava Macro Interpreter", 0);
@@ -2900,7 +2900,7 @@ void __fastcall TfmMain::mnCharCodeClick(TObject *Sender)
     mnLfInCell->Checked = false;
   }
 
-  mnBom->Checked = MainGrid->AddBom;
+  mnBom->Checked = MainGrid->UseBom;
 }
 //---------------------------------------------------------------------------
 void __fastcall TfmMain::mnKCodeClick(TObject *Sender)
@@ -2943,7 +2943,7 @@ void __fastcall TfmMain::mnReturnCodeClick(TObject *Sender)
 //---------------------------------------------------------------------------
 void __fastcall TfmMain::mnBomClick(TObject *Sender)
 {
-  MainGrid->AddBom = !MainGrid->AddBom;
+  MainGrid->UseBom = !MainGrid->UseBom;
   int cp = MainGrid->Encoding->CodePage;
   if (cp == CODE_PAGE_UTF8 || cp == CODE_PAGE_UTF16LE ||
       cp == CODE_PAGE_UTF16BE) {

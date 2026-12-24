@@ -166,7 +166,7 @@ void __fastcall FileOpenThread::Execute()
       FEncoding->CodePage != TEncoding::Default->CodePage) {
     FEncoding = TEncoding::Default;
     Grid->Encoding = TEncoding::Default;
-    Grid->AddBom = false;
+    Grid->UseBom = false;
     ok = ExecuteOnce();
   }
   if (!ok) {

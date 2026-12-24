@@ -1258,6 +1258,13 @@ void TMacro::ExecFnc(String s)
     } else {
       throw MacroException(L"文字コードが不正です：" + params[0].Str());
     }
+  } else if (s == "GetUseBom" && paramCount == 0) {
+    Stack.emplace_back(fmMain->MainGrid->UseBom);
+  } else if (s == "SetUseBom" && paramCount == 1) {
+    bool useBom = params[0].Val();
+    if (useBom != fmMain->MainGrid->UseBom) {
+      CallOnClick(fmMain->mnBom);
+    }
   } else if (s == "GetDataTypes" && paramCount == 0) {
     TTypeList &typeList = fmMain->TypeList;
     String dataTypes = "";

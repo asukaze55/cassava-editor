@@ -221,6 +221,13 @@ class FunctionsTest {
     assert.that(DeleteFile(tempFile)).isTrue();
     assert.that(FileExists(tempFile)).isFalse();
 
+    originalUseBom = GetUseBom();
+    SetUseBom(true);
+    assert.that(GetUseBom()).isTrue();
+    SetUseBom(false);
+    assert.that(GetUseBom()).isFalse();
+    SetUseBom(originalUseBom);
+
     Clear();
   }
 }

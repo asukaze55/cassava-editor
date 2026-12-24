@@ -2,13 +2,13 @@
 #pragma hdrstop
 #include "EncodedWriter.h"
 //---------------------------------------------------------------------------
-EncodedWriter::EncodedWriter(TStream *s, TEncoding *encoding, bool bom)
-  : Stream(s), Encoding(encoding), Bom(bom) {}
+EncodedWriter::EncodedWriter(TStream *s, TEncoding *encoding, bool useBom)
+  : Stream(s), Encoding(encoding), UseBom(useBom) {}
 //---------------------------------------------------------------------------
 void EncodedWriter::Write(const String& data)
 {
   if (data.Length() > 0) {
-    if (Bom) {
+    if (UseBom) {
       if (Encoding == TEncoding::UTF8) {
         Stream->Write("\xef\xbb\xbf", 3);
       } else if (Encoding == TEncoding::Unicode) {
@@ -16,7 +16,7 @@ void EncodedWriter::Write(const String& data)
       } else if (Encoding == TEncoding::BigEndianUnicode) {
         Stream->Write("\xfe\xff", 2);
       }
-      Bom = false;
+      UseBom = false;
     }
     TBytes bytes = Encoding->GetBytes(data);
     Stream->Write(bytes, bytes.Length);

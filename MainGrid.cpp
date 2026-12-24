@@ -1003,7 +1003,7 @@ void TMainGrid::LoadFromFile(const String& FileName, TEncoding *encoding,
     Encoding = encoding;
     int readCount = reader->ReadBlock(charArray, 0, bufLength);
     charArray.Length = readCount;
-    AddBom = HasBom(bytes, encoding);
+    UseBom = HasBom(bytes, encoding);
   } catch (...) {
     if (!isDetectedEncoding) {
       Application->MessageBox(
@@ -1012,7 +1012,7 @@ void TMainGrid::LoadFromFile(const String& FileName, TEncoding *encoding,
     }
     Encoding = TEncoding::Default;
     charArray = TEncoding::Default->GetChars(bytes);
-    AddBom = false;
+    UseBom = false;
   }
 
   TypeOption = Format;
@@ -1145,7 +1145,7 @@ void TMainGrid::SaveToFile(const String& FileName, const TTypeOption *Format,
 {
   std::unique_ptr<TFileStream> fileStream =
       std::make_unique<TFileStream>(FileName, fmCreate | fmShareDenyWrite);
-  EncodedWriter encodedWriter(fileStream.get(), Encoding, AddBom);
+  EncodedWriter encodedWriter(fileStream.get(), Encoding, UseBom);
 
   WriteGrid(encodedWriter, Format);
 

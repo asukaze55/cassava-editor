@@ -8,9 +8,9 @@ class EncodedWriter {
 private:
   TStream *Stream;
   TEncoding *Encoding;
-  bool Bom;
+  bool UseBom;
 public:
-  EncodedWriter(TStream *s, TEncoding *encoding, bool bom);
+  EncodedWriter(TStream *s, TEncoding *encoding, bool useBom);
   void Write(const String& data);
   void SetEncoding(TEncoding *encoding);
 };

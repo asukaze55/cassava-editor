@@ -247,7 +247,7 @@ public:
     TPasteOption PasteOption;
     TPasteOption PreviousPasteOption;
     TEncoding *Encoding;
-    bool AddBom;
+    bool UseBom;
     TReturnCode ReturnCode;
     TReturnCode InCellReturnCode;
     bool LeftArrowInCell;
