@@ -228,6 +228,24 @@ class FunctionsTest {
     assert.that(GetUseBom()).isFalse();
     SetUseBom(originalUseBom);
 
+    originalLineSeparator = GetLineSeparator();
+    SetLineSeparator("\r\n");
+    assert.that(GetLineSeparator()).isEqualTo("\r\n");
+    SetLineSeparator("\n");
+    assert.that(GetLineSeparator()).isEqualTo("\n");
+    SetLineSeparator("\r");
+    assert.that(GetLineSeparator()).isEqualTo("\r");
+    SetLineSeparator(originalLineSeparator);
+
+    originalInCellLineSeparator = GetInCellLineSeparator();
+    SetInCellLineSeparator("\r\n");
+    assert.that(GetInCellLineSeparator()).isEqualTo("\r\n");
+    SetInCellLineSeparator("\n");
+    assert.that(GetInCellLineSeparator()).isEqualTo("\n");
+    SetInCellLineSeparator("\r");
+    assert.that(GetInCellLineSeparator()).isEqualTo("\r");
+    SetInCellLineSeparator(originalInCellLineSeparator);
+
     Clear();
   }
 }

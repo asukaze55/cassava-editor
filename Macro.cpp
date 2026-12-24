@@ -1265,6 +1265,34 @@ void TMacro::ExecFnc(String s)
     if (useBom != fmMain->MainGrid->UseBom) {
       CallOnClick(fmMain->mnBom);
     }
+  } else if (s == "GetLineSeparator" && paramCount == 0) {
+    Stack.emplace_back(
+        LineSeparatorString(fmMain->MainGrid->LineSeparators.Code));
+  } else if (s == "SetLineSeparator" && paramCount == 1) {
+    String lineSeparator = params[0].Str();
+    if (lineSeparator == L"\r\n") {
+      fmMain->MainGrid->LineSeparators.Code = TLineSeparator::CrLf;
+    } else if (lineSeparator == L"\n") {
+      fmMain->MainGrid->LineSeparators.Code = TLineSeparator::Lf;
+    } else if (lineSeparator == L"\r") {
+      fmMain->MainGrid->LineSeparators.Code = TLineSeparator::Cr;
+    } else {
+      throw MacroException(L"改行コードが不正です：" + lineSeparator);
+    }
+  } else if (s == "GetInCellLineSeparator" && paramCount == 0) {
+    Stack.emplace_back(
+        LineSeparatorString(fmMain->MainGrid->LineSeparators.InCellCode));
+  } else if (s == "SetInCellLineSeparator" && paramCount == 1) {
+    String lineSeparator = params[0].Str();
+    if (lineSeparator == L"\r\n") {
+      fmMain->MainGrid->LineSeparators.InCellCode = TLineSeparator::CrLf;
+    } else if (lineSeparator == L"\n") {
+      fmMain->MainGrid->LineSeparators.InCellCode = TLineSeparator::Lf;
+    } else if (lineSeparator == L"\r") {
+      fmMain->MainGrid->LineSeparators.InCellCode = TLineSeparator::Cr;
+    } else {
+      throw MacroException(L"改行コードが不正です：" + lineSeparator);
+    }
   } else if (s == "GetDataTypes" && paramCount == 0) {
     TTypeList &typeList = fmMain->TypeList;
     String dataTypes = "";
