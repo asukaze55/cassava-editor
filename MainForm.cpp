@@ -595,7 +595,7 @@ void TfmMain::WriteIni(bool PosSlide)
     ini.WriteInteger("Mode", "UseURL", MainGrid->DblClickOpenURL);
 
     ini.WriteBool("Mode", "NewWindow", MakeNewWindow);
-    ini.WriteBool("Mode"," TitleFullPath", TitleFullPath);
+    ini.WriteBool("Mode", "TitleFullPath", TitleFullPath);
     ini.WriteEnum("Mode", "LockFile", LockFileMode);
     ini.WriteBool("Mode", "CheckTimeStamp", CheckTimeStamp);
     ini.WriteBool("Mode", "SortByNumber", SortByNumber);
