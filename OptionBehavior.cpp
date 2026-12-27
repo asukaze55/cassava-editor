@@ -15,7 +15,7 @@ __fastcall TfrOptionBehavior::TfrOptionBehavior(TComponent* Owner)
 //---------------------------------------------------------------------------
 void TfrOptionBehavior::RestoreFromMainForm()
 {
-  cbDragMove->ItemIndex = fmMain->MainGrid->DragBehavior;
+  cbDragMove->ItemIndex = static_cast<int>(fmMain->MainGrid->DragBehavior);
   cbEnterMove->ItemIndex = static_cast<int>(fmMain->MainGrid->EnterMove);
   cbLeftArrowInCell->Checked = fmMain->MainGrid->LeftArrowInCell;
   cbAlwaysShowEditor->Checked = fmMain->MainGrid->AlwaysShowEditor;

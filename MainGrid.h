@@ -17,14 +17,14 @@ constexpr wchar_t CASSAVA_TITLE[] = L"Cassava Editor";
 using TDropCsvFiles =
     void (__closure *)(const std::vector<String>& DropFileNames);
 //---------------------------------------------------------------------------
-enum TDragBehavior {
-  dbMove = 0,
-  dbSelect = 1,
-  dbMoveIfSelected = 2
+enum class TDragBehavior : int {
+  Move = 0,
+  Select = 1,
+  MoveIfSelected = 2
 };
 //---------------------------------------------------------------------------
-enum TCalcType {
-  ctNotExpr, ctOk, ctError
+enum class TCalcType {
+  NotExpr, Ok, Error
 };
 //---------------------------------------------------------------------------
 enum class TPasteOption : int {
@@ -61,7 +61,7 @@ struct TCalculatedCell {
   String text;
   TCalcType calcType;
 
-  TCalculatedCell() : text(""), calcType(ctNotExpr) {}
+  TCalculatedCell() : text(""), calcType(TCalcType::NotExpr) {}
   TCalculatedCell(const String& t, TCalcType c) : text(t), calcType(c) {}
 };
 //---------------------------------------------------------------------------

@@ -36,7 +36,7 @@ __fastcall TMainGrid::TMainGrid(TComponent* Owner)  //デフォルトの設定
   MinColWidth = 32;
   Dragging = false;
   EditorMode = true;
-  DragBehavior = dbMoveIfSelected;
+  DragBehavior = TDragBehavior::MoveIfSelected;
   PasteOption = TPasteOption::Unknown;
   PreviousPasteOption = TPasteOption::Overwrite;
   FShowRowCounter = true;
@@ -238,7 +238,7 @@ void TMainGrid::ClearCalcCache()
 void TMainGrid::ErrorCalcLoop()
 {
   for (const auto& [key, value] : UsingCellMacro) {
-    CalculatedCellCache[key] = TCalculatedCell(value, ctError);
+    CalculatedCellCache[key] = TCalculatedCell(value, TCalcType::Error);
   }
 }
 //---------------------------------------------------------------------------
@@ -248,31 +248,31 @@ TCalculatedCell TMainGrid::GetCalculatedCell(int AX, int AY)
   int ry = AYtoRY(AY);
   if (AX <= 0 || AY <= 0 ||
       rx < 0 || rx >= ColCount || ry < 0 || ry >= RowCount) {
-    return TCalculatedCell("", ctNotExpr);
+    return TCalculatedCell("", TCalcType::NotExpr);
   }
 
   // 計算式でないものはなにもしない
   String Str = Cells[rx][ry];
-  if(!ExecCellMacro || Str.Length() == 0 || Str[1] != '='){
-    return TCalculatedCell(Str, ctNotExpr);
+  if (!ExecCellMacro || Str.Length() == 0 || Str[1] != '=') {
+    return TCalculatedCell(Str, TCalcType::NotExpr);
   }
 
   String key = String(L"[") + AX + L"," + AY + L"]";
   // 自己参照をはじく
-  if (UsingCellMacro.count(key) > 0){
+  if (UsingCellMacro.count(key) > 0) {
     ErrorCalcLoop();
-    return TCalculatedCell(Str, ctError);
+    return TCalculatedCell(Str, TCalcType::Error);
   }
   // キャッシュがあれば返す
-  if (CalculatedCellCache.count(key) > 0){
+  if (CalculatedCellCache.count(key) > 0) {
     const TCalculatedCell& cache = CalculatedCellCache[key];
-    if (cache.calcType == ctError) {
+    if (cache.calcType == TCalcType::Error) {
       ErrorCalcLoop();
     }
     return cache;
   }
 
-  if(OnGetCalculatedCell){
+  if (OnGetCalculatedCell) {
     // 自己参照チェックのためのリストを更新
     UsingCellMacro[key] = Str;
 
@@ -281,10 +281,10 @@ TCalculatedCell TMainGrid::GetCalculatedCell(int AX, int AY)
 
     // キャッシュを更新
     const TCalculatedCell& cache = CalculatedCellCache[key];
-    if(CalculatedCellCache[key].calcType == ctError){
+    if (CalculatedCellCache[key].calcType == TCalcType::Error) {
       // 自己参照エラーが起こっていれば更新しない
       result = cache;
-    }else{
+    } else {
       CalculatedCellCache[key] = result;
     }
 
@@ -293,8 +293,8 @@ TCalculatedCell TMainGrid::GetCalculatedCell(int AX, int AY)
 
     // 成功
     return result;
-  }else{
-    return TCalculatedCell(Str, ctNotExpr);
+  } else {
+    return TCalculatedCell(Str, TCalcType::NotExpr);
   }
 }
 //---------------------------------------------------------------------------
@@ -336,10 +336,10 @@ TFormattedCell TMainGrid::GetStyledCell(TCalculatedCell Cell, int AX, int AY)
   TColor fgColor;
   TColor bgColor;
   TFontStyles styles = Font->Style;
-  if (Cell.calcType == ctOk) {
+  if (Cell.calcType == TCalcType::Ok) {
     fgColor = CalcFgColor;
     bgColor = CalcBgColor;
-  } else if (Cell.calcType == ctError) {
+  } else if (Cell.calcType == TCalcType::Error) {
     fgColor = CalcErrorFgColor;
     bgColor = CalcErrorBgColor;
   } else if (rx < FixedCols || ry < FixedRows) {
@@ -2386,8 +2386,8 @@ void __fastcall TMainGrid::MouseDown(Controls::TMouseButton Button,
   }
   EditorMode = false;
   Options >> goAlwaysShowEditor >> goEditing;
-  if (DragBehavior == dbMove ||
-      (DragBehavior == dbMoveIfSelected &&
+  if (DragBehavior == TDragBehavior::Move ||
+      (DragBehavior == TDragBehavior::MoveIfSelected &&
        ((Selection.Left == MouseDownCol && Selection.Right == MouseDownCol &&
          Selection.Top <= FixedRows && Selection.Bottom >= FDataBottom) ||
         (Selection.Top == MouseDownRow && Selection.Bottom == MouseDownRow &&

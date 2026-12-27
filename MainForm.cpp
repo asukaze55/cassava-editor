@@ -391,7 +391,7 @@ void TfmMain::ReadIni()
   mnPasteOption4->Checked = (pasteOption == TPasteOption::InsertDown);
   mnPasteOption5->Checked = (pasteOption == TPasteOption::Editor);
   MainGrid->DragBehavior =
-      ini.ReadEnum<TDragBehavior>("Mode", "DragCounter", dbMoveIfSelected);
+      ini.ReadEnum("Mode", "DragCounter", TDragBehavior::MoveIfSelected);
   MainGrid->EnterMove = ini.ReadEnum("Mode", "EnterMove", TEnterMove::None);
 
   int FixedRows = ini.ReadInteger("Mode", "FixTopRow", 0);
@@ -2620,9 +2620,9 @@ void TfmMain::MacroScriptExec(const String& cmsname, const String& script)
 TCalculatedCell TfmMain::GetCalculatedCell(String Str, int ACol, int ARow)
 {
   if (Str.Length() == 0 || Str[1] != '=') {
-    return TCalculatedCell(Str, ctNotExpr);
+    return TCalculatedCell(Str, TCalcType::NotExpr);
   }
-  TCalculatedCell result = TCalculatedCell(Str, ctError);
+  TCalculatedCell result = TCalculatedCell(Str, TCalcType::Error);
   Str.Delete(1,1);
   TMacroContext macroContext;
   macroContext.AddDirectory(Pref->UserPath + "Macro\\");
@@ -2634,7 +2634,7 @@ TCalculatedCell TfmMain::GetCalculatedCell(String Str, int ACol, int ARow)
     if (ok){
       TMacroValue macroResult = RunMacro(cmsName, StopMacroCount, macroContext,
           ACol, ARow, /* ReadOnly= */ true);
-      result = TCalculatedCell(macroResult.string, ctOk);
+      result = TCalculatedCell(macroResult.string, TCalcType::Ok);
     }
   }catch(...){
     // エラー用のResultCell文字列は設定済み
