@@ -1217,7 +1217,7 @@ void TfmMain::Clear()
   }
 }
 //---------------------------------------------------------------------------
-void TfmMain::OpenFile(const String& OpenFileName, int CharCode,
+void TfmMain::OpenFile(const String& OpenFileName, TEncoding *Encoding,
     const TTypeOption *Format)
 {
   if(!FileExists(OpenFileName)){
@@ -1232,11 +1232,11 @@ void TfmMain::OpenFile(const String& OpenFileName, int CharCode,
   if (Format == nullptr) {
     Format = TypeList.FindForFileName(OpenFileName);
   }
-  if (CharCode == CHARCODE_AUTO) {
+  if (Encoding == nullptr) {
     MainGrid->LoadFromFile(OpenFileName, EncodingDetector.Detect(OpenFileName),
         /* isDetectedEncoding= */ true, Format, ExecOpenMacro);
   } else {
-    MainGrid->LoadFromFile(OpenFileName, ToEncoding(CharCode),
+    MainGrid->LoadFromFile(OpenFileName, Encoding,
         /* isDetectedEncoding= */ false, Format, ExecOpenMacro);
   }
   FileName = OpenFileName;
@@ -1285,7 +1285,7 @@ void __fastcall TfmMain::mnOpenClick(TObject *Sender)
         const TTypeOption *format =
             (index > 0 && index < TypeList.Count)
                 ? TypeList.Items(index) : nullptr;
-        OpenFile(dlgOpen->FileName, CHARCODE_AUTO, format);
+        OpenFile(dlgOpen->FileName, /* Encoding= */ nullptr, format);
       }
     }
   }
@@ -1333,8 +1333,6 @@ void __fastcall TfmMain::mnReloadClick(TObject *Sender)
 //---------------------------------------------------------------------------
 void __fastcall TfmMain::mnReloadCodeClick(TObject *Sender)
 {
-  int code = static_cast<TMenuItem *>(Sender)->Tag;
-
   String fileNameToReload = FileName;
   if (MainGrid->Modified) {
     int answer = Application->MessageBox(
@@ -1347,7 +1345,7 @@ void __fastcall TfmMain::mnReloadCodeClick(TObject *Sender)
     }
   }
 
-  OpenFile(fileNameToReload, code);
+  OpenFile(fileNameToReload, ToEncoding(static_cast<TMenuItem *>(Sender)->Tag));
 }
 //---------------------------------------------------------------------------
 String TfmMain::GetUiFileName()

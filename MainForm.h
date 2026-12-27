@@ -420,7 +420,7 @@ public:     // ユーザー宣言
   void MacroScriptExec(const String& cmsname, const String& script);
   TCalculatedCell GetCalculatedCell(String Str, int ACol, int ARow);
   TFormattedCell GetFormattedCell(TCalculatedCell Cell, int AX, int AY);
-  void OpenFile(const String& OpenFileName, int CharCode = CHARCODE_AUTO,
+  void OpenFile(const String& OpenFileName, TEncoding *Encoding = nullptr,
       const TTypeOption *Format = nullptr);
   void SaveAs(const String& AFileName, const TTypeOption *Format);
   void Export(const String& filename, const String& type);

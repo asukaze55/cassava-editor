@@ -104,6 +104,7 @@ void UTF16BE_Next(byte b, int i, int &error, int &hit, int &flag)
 int DetectCharCode(byte *buf, int len, int def)
 {
   static constexpr int CHARCODE_COUNT = 6;
+  static constexpr int NON_UTF16_CHARCODE_COUNT = 4;
   funcNext *next[CHARCODE_COUNT];
   next[CHARCODE_SJIS] = SJIS_Next;
   next[CHARCODE_EUC] = EUC_Next;
@@ -112,12 +113,12 @@ int DetectCharCode(byte *buf, int len, int def)
   next[CHARCODE_UTF16LE] = UTF16LE_Next;
   next[CHARCODE_UTF16BE] = UTF16BE_Next;
 
-  if(len >= 4){
-    if(buf[0] == 0xef && buf[1] == 0xbb && buf[2] == 0xbf){
+  if (len >= 4) {
+    if (buf[0] == 0xef && buf[1] == 0xbb && buf[2] == 0xbf) {
       return CHARCODE_UTF8;
-    }else if(buf[0] == 0xff && buf[1] == 0xfe){
+    } else if(buf[0] == 0xff && buf[1] == 0xfe) {
       return CHARCODE_UTF16LE;
-    }else if(buf[0] == 0xfe && buf[1] == 0xff){
+    } else if(buf[0] == 0xfe && buf[1] == 0xff) {
       return CHARCODE_UTF16BE;
     }
   }
@@ -129,24 +130,30 @@ int DetectCharCode(byte *buf, int len, int def)
 
   int livecount = CHARCODE_COUNT;
   int last = len < 1000 ? len : 1000;
-  for(int i=0; i<last; i++){
+  for (int i = 0; i < last; i++) {
     char b = buf[i];
-    for(int enc=0; enc<CHARCODE_COUNT; enc++){
+    for (int enc = 0; enc < CHARCODE_COUNT; enc++) {
       next[enc](b, i, error[enc], hit[enc], flag[enc]);
-      if(live[enc] && error[enc] > 0){ live[enc] = false; livecount--; }
-      else if(error[enc] == 0 && hit[enc] >= 2){ return enc; }
+      if (live[enc] && error[enc] > 0) {
+        live[enc] = false;
+        livecount--;
+      } else if (error[enc] == 0 && hit[enc] >= 2) {
+        return enc;
+      }
     }
-    if(livecount == 1){
-      for(int enc=0; enc<CHARCODE_COUNT; enc++){
-        if(live[enc]){ return enc; }
+    if (livecount == 1) {
+      for (int enc = 0; enc < CHARCODE_COUNT; enc++) {
+        if (live[enc]) {
+          return enc;
+        }
       }
     }
   }
 
-  int result = (def >= 0 && def < CHARCODE_UTF16LE) ? def : 0;
+  int result = (def >= 0 && def < NON_UTF16_CHARCODE_COUNT) ? def : 0;
   int minerr = error[result];
   // UTF-16 は error をカウントしないため比較対象外
-  for (int i = 0; i < CHARCODE_UTF16LE; i++) {
+  for (int i = 0; i < NON_UTF16_CHARCODE_COUNT; i++) {
     if (error[i] < minerr) {
       result = i;
       minerr = error[i];
@@ -250,9 +257,9 @@ TEncoding *ToEncoding(int charCode)
   }
 }
 //---------------------------------------------------------------------------
-TCharCode ToCharCode(TEncoding * encoding)
+int ToCharCode(TEncoding *encoding)
 {
-  switch (encoding->CodePage){
+  switch (encoding->CodePage) {
     case CODE_PAGE_SJIS:
       return CHARCODE_SJIS;
     case CODE_PAGE_EUC:

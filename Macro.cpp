@@ -1560,7 +1560,7 @@ void TMacro::ExecFnc(String s)
       }
       typeOption = fmMain->TypeList.Items(index);
     }
-    fmMain->OpenFile(params[0].Str(), CHARCODE_AUTO, typeOption);
+    fmMain->OpenFile(params[0].Str(), /* Encoding= */ nullptr, typeOption);
     while (env.Grid->Raw()->FileOpenThread) {
       Sleep(100);
       Application->ProcessMessages();
