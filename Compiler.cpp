@@ -456,7 +456,7 @@ CMCElement TTokenizer::GetNext(size_t index) {
   return elements.at(index);
 }
 //---------------------------------------------------------------------------
-enum FunctionType { FUNCTION, METHOD, LAMBDA };
+enum class TFunctionType { Function, Method, Lambda };
 //---------------------------------------------------------------------------
 class TCompiler {
 private:
@@ -488,7 +488,7 @@ private:
   void GetWhile();
   void GetFor();
   void GetLegacyFor();
-  String GetFunction(FunctionType functionType, const String& paramName = "");
+  String GetFunction(TFunctionType functionType, const String& paramName = "");
   void GetReturn(char EOS);
   void GetLambda(const String& paramName = "");
   void GetCell();
@@ -680,14 +680,14 @@ void TCompiler::GetLegacyFor()
 //---------------------------------------------------------------------------
 constexpr char LAMBDA_EOS = 'L';
 //---------------------------------------------------------------------------
-String TCompiler::GetFunction(FunctionType functionType,
+String TCompiler::GetFunction(TFunctionType functionType,
     const String& paramName)
 {
   std::set<String> orgVariables = std::move(Variables);
   std::set<String> orgConstants = std::move(Constants);
 
   String functionName;
-  if (functionType == LAMBDA) {
+  if (functionType == TFunctionType::Lambda) {
     functionName = ++DummyIdentifier;
   } else {
     functionName = lex->Get().str;
@@ -702,7 +702,7 @@ String TCompiler::GetFunction(FunctionType functionType,
 
   Variables.clear();
   Constants.clear();
-  if (functionType == METHOD) {
+  if (functionType == TFunctionType::Method) {
     Variables.insert("this");
     Constants.insert("this");
   }
@@ -763,7 +763,7 @@ String TCompiler::GetFunction(FunctionType functionType,
   bool funcEqual = false;
   String outName = GetMacroModuleName(
       InName, functionName, minArgs, varArg || minArgs < parameters.size());
-  if (functionType == LAMBDA) {
+  if (functionType == TFunctionType::Lambda) {
     CMCElement arrow = lex->Get();
     if (arrow.str != "=>") {
       throw CMCException(L"ラムダ式が不正です：" + arrow.str);
@@ -784,7 +784,7 @@ String TCompiler::GetFunction(FunctionType functionType,
   wchar_t paramCount = parameters.size() * 2;
   Output(String(paramCount) + "func=", TType::Func);
 
-  if (functionType != LAMBDA) {
+  if (functionType != TFunctionType::Lambda) {
     // Ok to use these pre-defined variables.
     Variables.insert("x");
     Variables.insert("y");
@@ -827,7 +827,7 @@ void TCompiler::GetLambda(const String& paramName)
   std::set<String> orgCapturedVariables = std::move(CapturedVariables);
   CapturedVariables.clear();
 
-  String functionName = GetFunction(LAMBDA, paramName);
+  String functionName = GetFunction(TFunctionType::Lambda, paramName);
   if (CapturedVariables.empty()) {
     Output(functionName, TType::String);
   } else {
@@ -1014,7 +1014,7 @@ String TCompiler::GetObject()
       }
     } else if (key.type == TType::Func) {
       Output(key.str, TType::Var);
-      String functionName = GetFunction(METHOD);
+      String functionName = GetFunction(TFunctionType::Method);
       Output(functionName, TType::String);
       OutputOperator(TMacroOperator::ObjKey);
       if (lex->GetNext().str == ",") { lex->Get(); }
@@ -1242,7 +1242,7 @@ bool TCompiler::GetSentence(char EOS, bool allowBlock, char *paramCount)
       }
     } else if (e.type == TType::Func) {
       if (e.str == "function") {
-        String funcName = GetFunction(FUNCTION);
+        String funcName = GetFunction(TFunctionType::Function);
         if (firstloop && allowBlock) {
           return true;
         }

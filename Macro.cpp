@@ -18,30 +18,33 @@
 //---------------------------------------------------------------------------
 #pragma package(smart_init)
 //---------------------------------------------------------------------------
-enum ElementType {
-  etErr,
-  etString,
-  etNumber,
-  etVar,
-  etCell,
-  etSystem,
-  etObject,
-  etFunction,
-  etRegExp
+namespace {
+//---------------------------------------------------------------------------
+enum class TElementType {
+  Error,
+  String,
+  Number,
+  Var,
+  Cell,
+  System,
+  Object,
+  Function,
+  RegExp
 };
 //---------------------------------------------------------------------------
-enum MacroExceptionType {
-  ME_GENERIC,
-  ME_HIKISU,
-  ME_SECURITY,
-  ME_CANCELED
+enum class TMacroExceptionType {
+  Generic,
+  TooFewArguments,
+  Forbidden,
+  Canceled
 };
 //---------------------------------------------------------------------------
 class MacroException{
 public:
   String Message;
-  MacroExceptionType Type;
-  MacroException(const String& Mes, MacroExceptionType t = ME_GENERIC)
+  TMacroExceptionType Type;
+  MacroException(const String& Mes,
+      TMacroExceptionType t = TMacroExceptionType::Generic)
       : Message(Mes), Type(t) {}
 };
 //---------------------------------------------------------------------------
@@ -89,7 +92,8 @@ public:
 
   void SetCell(int x, int y, const String& value) {
     if (readOnly) {
-      throw MacroException("Can't Update Cells.", ME_SECURITY);
+      throw MacroException(
+          "Can't Update Cells.", TMacroExceptionType::Forbidden);
     }
     if (x < 1 || y < 1) {
       return;
@@ -261,18 +265,18 @@ private:
   TEnvironment *env = nullptr;
   Element &GetVar() const;
 public:
-  ElementType Type;
+  TElementType Type;
   bool isNum() const;
 
-  Element() : Type(etErr) {}
-  explicit Element(double d) : vl(d), Type(etNumber) {}
-  explicit Element(double d, const String& s, ElementType t, TEnvironment *e)
+  Element() : Type(TElementType::Error) {}
+  explicit Element(double d) : vl(d), Type(TElementType::Number) {}
+  explicit Element(double d, const String& s, TElementType t, TEnvironment *e)
       : st(s), vl(d), env(e), Type(t) {}
-  explicit Element(const String& s) : st(s), Type(etString) {}
-  explicit Element(const String& s, ElementType t, TEnvironment *e)
+  explicit Element(const String& s) : st(s), Type(TElementType::String) {}
+  explicit Element(const String& s, TElementType t, TEnvironment *e)
       : st(s), env(e), Type(t) {}
   explicit Element(int x, int y, TEnvironment *e)
-      : cell({x, y}), env(e), Type(etCell) {}
+      : cell({x, y}), env(e), Type(TElementType::Cell) {}
 
   double Val() const;
   String Str() const;
@@ -363,18 +367,18 @@ Element &Element::GetVar() const
 //---------------------------------------------------------------------------
 double Element::Val() const
 {
-  if (Type == etErr && st != "") {
+  if (Type == TElementType::Error && st != "") {
     throw MacroException(st);
-  } else if (Type == etCell) {
+  } else if (Type == TElementType::Cell) {
     return ToDouble(env->Grid->GetCell(cell.x, cell.y), 0);
-  } else if (Type == etVar) {
+  } else if (Type == TElementType::Var) {
     Element &e = GetVar();
-    if (e.Type == etErr) {
+    if (e.Type == TElementType::Error) {
       if (e.st != "") { throw MacroException(e.st); }
       throw MacroException(L"値が代入されていない変数・フィールドです：" + st);
     }
     return e.Val();
-  } else if (Type == etSystem) {
+  } else if (Type == TElementType::System) {
     if (st == "Col") {
       return env->Grid->GetCol();
     } else if (st == "Row") {
@@ -392,7 +396,7 @@ double Element::Val() const
     } else if (st == "SelBottom") {
       return env->Grid->GetSelBottom();
     }
-  } else if (Type == etNumber || Type == etObject) {
+  } else if (Type == TElementType::Number || Type == TElementType::Object) {
     return vl;
   }
   return ToDouble(st, 0);
@@ -400,25 +404,25 @@ double Element::Val() const
 //---------------------------------------------------------------------------
 String Element::Str() const
 {
-  if (Type == etErr && st != "") {
+  if (Type == TElementType::Error && st != "") {
     throw MacroException(st);
-  } else if (Type == etCell) {
+  } else if (Type == TElementType::Cell) {
     return env->Grid->GetCell(cell.x, cell.y);
-  } else if (Type == etVar) {
+  } else if (Type == TElementType::Var) {
     Element &e = GetVar();
-    if (e.Type == etErr) {
+    if (e.Type == TElementType::Error) {
       if (e.st != "") { throw MacroException(e.st); }
       throw MacroException(L"値が代入されていない変数・フィールドです：" + st);
     }
     return e.Str();
-  } else if (Type == etSystem) {
+  } else if (Type == TElementType::System) {
     return String(Val());
-  } else if (Type == etObject) {
+  } else if (Type == TElementType::Object) {
     String s = "{";
     std::map<String, Element>& vars = env->GetObject(vl)->Vars;
     bool first = true;
     for (const auto& [key, value] : vars) {
-      if (value.Type == etErr) {
+      if (value.Type == TElementType::Error) {
         continue;
       }
       if (first) {
@@ -427,7 +431,7 @@ String Element::Str() const
         s += ", ";
       }
       s += key + ": ";
-      if (value.Type == etObject) {
+      if (value.Type == TElementType::Object) {
         s += "{...}";
       } else if (value.isNum()) {
         s += value.Str();
@@ -440,7 +444,7 @@ String Element::Str() const
     return s + "}";
   } else if (st != "") {
     return st;
-  } else if (Type == etNumber) {
+  } else if (Type == TElementType::Number) {
     return String(vl);
   }
   return st;
@@ -448,19 +452,19 @@ String Element::Str() const
 //---------------------------------------------------------------------------
 Element Element::Value() const
 {
-  if (Type == etVar) {
+  if (Type == TElementType::Var) {
     Element& e = GetVar();
-    if (e.Type == etErr) {
+    if (e.Type == TElementType::Error) {
       if (e.st != "") { throw MacroException(e.st); }
       throw MacroException(L"値が代入されていない変数・フィールドです：" + st);
     }
     return e;
-  } else if (Type == etCell) {
+  } else if (Type == TElementType::Cell) {
     if (isNum()) {
-      return Element(Val(), Str(), etNumber, nullptr);
+      return Element(Val(), Str(), TElementType::Number, nullptr);
     }
     return Element(Str());
-  } else if (Type == etSystem) {
+  } else if (Type == TElementType::System) {
     return Element(Val());
   }
   return *this;
@@ -468,19 +472,19 @@ Element Element::Value() const
 //---------------------------------------------------------------------------
 bool Element::isNum() const
 {
-  if (Type == etVar) {
+  if (Type == TElementType::Var) {
     return GetVar().isNum();
-  } else if (Type == etCell) {
+  } else if (Type == TElementType::Cell) {
     return env->Grid->IsNumberAtACell(cell.x, cell.y);
   }
-  return Type == etNumber || Type == etSystem;
+  return Type == TElementType::Number || Type == TElementType::System;
 }
 //---------------------------------------------------------------------------
 void Element::Assign(const Element &e)
 {
-  if (Type == etVar) {
+  if (Type == TElementType::Var) {
     GetVar() = e.Value();
-  } else if (Type == etSystem) {
+  } else if (Type == TElementType::System) {
     int v = e.Value().Val();
     GridProxy *g = env->Grid;
     if (st == "Col") {
@@ -528,7 +532,7 @@ void Element::Assign(const Element &e)
       }
       g->Select(Sel.Left, Sel.Top, Sel.Right, Sel.Bottom);
     }
-  } else if (Type == etCell) {
+  } else if (Type == TElementType::Cell) {
     env->Grid->SetCell(cell.x, cell.y, e.Value().Str());
   } else {
     throw MacroException(L"代入先が左辺値ではありません：" + Str());
@@ -537,12 +541,12 @@ void Element::Assign(const Element &e)
 //---------------------------------------------------------------------------
 Element Element::GetMember(const String& name) const
 {
-  return Element(name, etVar, env->GetObject(Val()));
+  return Element(name, TElementType::Var, env->GetObject(Val()));
 }
 //---------------------------------------------------------------------------
 std::map<String, Element> Element::GetMembers() const
 {
-  if (Type != etObject) {
+  if (Type != TElementType::Object) {
     return {};
   }
   return env->GetObject(vl)->Vars;
@@ -550,7 +554,7 @@ std::map<String, Element> Element::GetMembers() const
 //---------------------------------------------------------------------------
 bool Element::HasMember(const String& name) const
 {
-  if (Type != etObject) {
+  if (Type != TElementType::Object) {
     return false;
   }
   return env->GetObject(vl)->Vars.count(name) > 0;
@@ -566,15 +570,16 @@ void TMacro::ExecMethod(const String& name, int paramCount,
     const std::vector<Element>& params, bool isLambda)
 {
   Element obj = params[0].Value();
-  String objName =
-      (params[0].Type == etVar ? params[0].Name() : params[0].Str());
-  if (!isLambda && obj.Type != etObject) {
+  String objName = (params[0].Type == TElementType::Var
+      ? params[0].Name() : params[0].Str());
+  if (!isLambda && obj.Type != TElementType::Object) {
     ExecPrimitiveMethod(name, paramCount, params);
     return;
   }
-  Element funcPtr = obj.Type != etObject ? obj : obj.GetMember(name);
+  Element funcPtr =
+      obj.Type != TElementType::Object ? obj : obj.GetMember(name);
   try {
-    while (funcPtr.Value().Type == etObject) {
+    while (funcPtr.Value().Type == TElementType::Object) {
       obj = funcPtr.Value();
       funcPtr = obj.GetMember("");
     }
@@ -613,13 +618,13 @@ void TMacro::ExecMethod(const String& name, int paramCount,
   int ml = (MaxLoop > 0) ? MaxLoop-LoopCount : 0;
   TMacro mcr(fs_io, ml, Context, env.CreateSubEnvironment());
   const Element &r = mcr.Do(funcName, argStack, -1, -1, &obj);
-  if (r.Type != etErr) {
+  if (r.Type != TElementType::Error) {
     Stack.push_back(r);
   } else {
     Stack.emplace_back(isLambda
             ? L"関数オブジェクトが値を返しません：" + objName
             : L"メソッドは値を返しません：" + name + "/" + (paramCount - 1),
-        etErr, nullptr);
+        TElementType::Error, nullptr);
   }
 }
 //---------------------------------------------------------------------------
@@ -672,7 +677,7 @@ static RegExp ParseRegExp(const Element& e)
 {
   Element obj = e.Value();
   String str = obj.Str();
-  if (obj.Type != etRegExp) {
+  if (obj.Type != TElementType::RegExp) {
     return RegExp(str, "", false);
   }
   int p = str.LastDelimiter("/");
@@ -1038,15 +1043,16 @@ void TMacro::ExecFnc(String s)
       argStack.emplace_back(params[i].Value());
     }
     const Element &r = mcr.Do(funcName, argStack);
-    if (r.Type != etErr) {
+    if (r.Type != TElementType::Error) {
       Stack.push_back(r);
     } else {
-      Stack.emplace_back(
-          L"関数は値を返しません：" + s + "/" + paramCount, etErr, nullptr);
+      Stack.emplace_back(L"関数は値を返しません：" + s + "/" + paramCount,
+          TElementType::Error, nullptr);
     }
   } else if (s == "{}") {
     std::vector<std::unique_ptr<TEnvironment>>& objects = env.GetObjects();
-    Stack.emplace_back(objects.size(), "", etObject, env.GetGlobal());
+    Stack.emplace_back(
+        objects.size(), "", TElementType::Object, env.GetGlobal());
     objects.push_back(env.NewObject());
   } else if (s == "(constructor)") {
     Element obj = Stack.back();
@@ -1068,7 +1074,8 @@ void TMacro::ExecFnc(String s)
     params[1].Assign(t0);
   } else if (s == "MessageBox") {
     if (env.ReadOnly) {
-      throw MacroException("Can't show dialogs.", ME_SECURITY);
+      throw MacroException(
+          "Can't show dialogs.", TMacroExceptionType::Forbidden);
     }
     env.Grid->ApplyPendingChanges();
     String text = (paramCount >= 1 ? params[0].Str() : L"ブレークポイントです");
@@ -1078,7 +1085,8 @@ void TMacro::ExecFnc(String s)
         Application->MessageBox(text.c_str(), caption.c_str(), flag));
   } else if (s == "InputBox") {
     if (env.ReadOnly) {
-      throw MacroException("Can't show dialogs.", ME_SECURITY);
+      throw MacroException(
+          "Can't show dialogs.", TMacroExceptionType::Forbidden);
     }
     env.Grid->ApplyPendingChanges();
     String Text = (paramCount >= 1) ? params[0].Str() : L"";
@@ -1088,11 +1096,12 @@ void TMacro::ExecFnc(String s)
     if (isOk) {
       Stack.emplace_back(Value);
     } else {
-      throw MacroException(L"キャンセルされました。", ME_CANCELED);
+      throw MacroException(L"キャンセルされました。", TMacroExceptionType::Canceled);
     }
   } else if (s == "InputBoxMultiLine") {
     if (env.ReadOnly) {
-      throw MacroException("Can't show dialogs.", ME_SECURITY);
+      throw MacroException(
+          "Can't show dialogs.", TMacroExceptionType::Forbidden);
     }
     env.Grid->ApplyPendingChanges();
     String Text = (paramCount >= 1) ? params[0].Str() : L"";
@@ -1102,7 +1111,7 @@ void TMacro::ExecFnc(String s)
     if (isOk) {
       Stack.emplace_back(NormalizeNewLine(Value));
     } else {
-      throw MacroException(L"キャンセルされました。", ME_CANCELED);
+      throw MacroException(L"キャンセルされました。", TMacroExceptionType::Canceled);
     }
   } else if (s == "GetRowHeight" && paramCount == 0) {
     Stack.emplace_back(env.Grid->Raw()->DefaultRowHeight);
@@ -1204,7 +1213,7 @@ void TMacro::ExecFnc(String s)
     }
   } else if (s == "SetStatusBarPopUp" && paramCount == 3) {
     const Element &value2 = params[2].Value();
-    if (value2.Type == etObject) {
+    if (value2.Type == TElementType::Object) {
       throw MacroException(
           s + L" の第 3 引数にはキャプチャを使用しないラムダ式が必要です。");
     }
@@ -1340,12 +1349,12 @@ void TMacro::ExecFnc(String s)
   } else if (s == "GetRecordedMacro" && paramCount == 0) {
     Stack.emplace_back(env.Grid->Raw()->UndoList->GetRecordedMacro());
   } else if (s == "MacroTerminate" && paramCount == 0) {
-    throw MacroException(L"中断されました。", ME_CANCELED);
+    throw MacroException(L"中断されました。", TMacroExceptionType::Canceled);
   } else if (s == "Clear" && paramCount == 0) {
     fmMain->Clear();
   } else if (s == "End" && paramCount == 0) {
     fmMain->Close();
-    throw MacroException(L"中断されました。", ME_CANCELED);
+    throw MacroException(L"中断されました。", TMacroExceptionType::Canceled);
   } else if (paramCount == 0) {
     env.Grid->ApplyPendingChanges();
     TMenuItem *menu = nullptr;
@@ -1549,7 +1558,7 @@ void TMacro::ExecFnc(String s)
     }
   } else if (s == "Open" && (paramCount == 1 || paramCount == 2)) {
     if (env.ReadOnly) {
-      throw MacroException("Can't paramsn files.", ME_SECURITY);
+      throw MacroException("Can't open files.", TMacroExceptionType::Forbidden);
     }
     env.Grid->ApplyPendingChanges();
     const TTypeOption *typeOption = nullptr;
@@ -1567,7 +1576,8 @@ void TMacro::ExecFnc(String s)
     }
   } else if (s == "SaveAs" && (paramCount == 1 || paramCount == 2)) {
     if (env.ReadOnly) {
-      throw MacroException("Can't write to files.", ME_SECURITY);
+      throw MacroException(
+          "Can't write to files.", TMacroExceptionType::Forbidden);
     }
     env.Grid->ApplyPendingChanges();
     const TTypeOption *typeOption = nullptr;
@@ -1583,20 +1593,23 @@ void TMacro::ExecFnc(String s)
     fmMain->SaveAs(params[0].Str(), typeOption);
   } else if (s == "Export" && paramCount == 2) {
     if (env.ReadOnly) {
-      throw MacroException("Can't write to files.", ME_SECURITY);
+      throw MacroException(
+          "Can't write to files.", TMacroExceptionType::Forbidden);
     }
     env.Grid->ApplyPendingChanges();
     fmMain->Export(params[0].Str(), params[1].Str());
   } else if (s == "DeleteFile" && paramCount == 1) {
     if (env.ReadOnly) {
-      throw MacroException("Can't delete files.", ME_SECURITY);
+      throw MacroException(
+          "Can't delete files.", TMacroExceptionType::Forbidden);
     }
     Stack.emplace_back(DeleteFile(params[0].Str()) ? 1 : 0);
   } else if (s == "FileExists" && paramCount == 1) {
     Stack.emplace_back(FileExists(params[0].Str()) ? 1 : 0);
   } else if (s == "WriteToFile" && paramCount == 2) {
     if (env.ReadOnly) {
-      throw MacroException("Can't write to files.", ME_SECURITY);
+      throw MacroException(
+          "Can't write to files.", TMacroExceptionType::Forbidden);
     }
     String fileName = params[1].Str();
     String dirName = ExtractFilePath(fileName);
@@ -1651,7 +1664,7 @@ void TMacro::ExecFnc(String s)
     RegExp original = ParseRegExp(params[0]);
     String flags = (paramCount > 1 ? params[1].Str() : original.flags);
     Stack.emplace_back(
-        "/" + original.pattern  + "/" + flags, etRegExp, nullptr);
+        "/" + original.pattern  + "/" + flags, TElementType::RegExp, nullptr);
   } else if (s == "ShowDialog" && (paramCount == 1 || paramCount == 2)) {
     UserDialog dialog(
         params[0], paramCount > 1 ? params[1].Str() : L"Cassava Macro");
@@ -1668,7 +1681,8 @@ void TMacro::ExecOpe(TMacroOperator c, size_t &p) {
       c == TMacroOperator::Dec || c == TMacroOperator::Not ||
       c == TMacroOperator::VarArg) {
     if (Stack.size() < 1) {
-      throw MacroException(static_cast<char>(c), ME_HIKISU);
+      throw MacroException(
+          static_cast<char>(c), TMacroExceptionType::TooFewArguments);
     }
     Element params = Stack.back();
     Stack.pop_back();
@@ -1701,21 +1715,24 @@ void TMacro::ExecOpe(TMacroOperator c, size_t &p) {
       varArg->Vars["length"] = Element(Stack.size() - fromIndex);
       std::vector<std::unique_ptr<TEnvironment>>& objects = env.GetObjects();
       Stack.erase(Stack.begin() + fromIndex, Stack.end());
-      Stack.emplace_back(objects.size(), "", etObject, env.GetGlobal());
+      Stack.emplace_back(
+          objects.size(), "", TElementType::Object, env.GetGlobal());
       objects.push_back(std::move(varArg));
     }
   } else if (c == TMacroOperator::ObjKey) {
     if (Stack.size() < 3) {
-      throw MacroException(static_cast<char>(c), ME_HIKISU);
+      throw MacroException(
+          static_cast<char>(c), TMacroExceptionType::TooFewArguments);
     }
     Element val = Stack.back(); Stack.pop_back();
     Element key = Stack.back(); Stack.pop_back();
     Element obj = Stack.back();
-    String keyString = (key.Type == etVar ? key.Name() : key.Str());
+    String keyString = (key.Type == TElementType::Var ? key.Name() : key.Str());
     obj.GetMember(keyString).Assign(val);
   } else {
     if (Stack.size() < 2) {
-      throw MacroException(static_cast<char>(c), ME_HIKISU);
+      throw MacroException(
+          static_cast<char>(c), TMacroExceptionType::TooFewArguments);
     }
     Element params2 = Stack.back(); Stack.pop_back();
     Element params1 = Stack.back(); Stack.pop_back();
@@ -1774,7 +1791,7 @@ void TMacro::ExecOpe(TMacroOperator c, size_t &p) {
         return;
       }
     } else if (c == static_cast<TMacroOperator>('.')) {
-      if (params1.Value().Type != etObject) {
+      if (params1.Value().Type != TElementType::Object) {
         if (params2.Str() == "length") {
           Stack.emplace_back(params1.Str().Length());
           return;
@@ -1789,13 +1806,15 @@ void TMacro::ExecOpe(TMacroOperator c, size_t &p) {
           return;
         }
         throw MacroException(L"「.」の左がオブジェクトではありません："
-            + (params1.Type == etVar ? params1.Name() : params1.Str()));
+            + (params1.Type == TElementType::Var
+                ? params1.Name() : params1.Str()));
       }
       Stack.push_back(params1.GetMember(params2.Str()));
     } else if (c == TMacroOperator::In) {
-      if (params2.Value().Type != etObject) {
+      if (params2.Value().Type != TElementType::Object) {
         throw MacroException(L"in の右がオブジェクトではありません："
-            + (params2.Type == etVar ? params2.Name() : params2.Str()));
+            + (params2.Type == TElementType::Var
+                ? params2.Name() : params2.Str()));
       }
       std::map<String, Element>& vars = env.GetObject(params2.Val())->Vars;
       Stack.emplace_back((vars.find(params1.Str()) != vars.end()) ? 1 : 0);
@@ -1852,11 +1871,11 @@ Element TMacro::Do(const String& FileName, const std::vector<Element> &AStack,
       }
       case TByteCodeType::Var: {
         String name = bytes.ReadString(p);
-        Stack.emplace_back(name, etVar, &env);
+        Stack.emplace_back(name, TElementType::Var, &env);
         break;
       }
       case TByteCodeType::SystemVar: {
-        Stack.emplace_back(bytes.ReadString(p), etSystem, &env);
+        Stack.emplace_back(bytes.ReadString(p), TElementType::System, &env);
         break;
       }
       case TByteCodeType::Ope: {
@@ -1880,6 +1899,8 @@ Element TMacro::Do(const String& FileName, const std::vector<Element> &AStack,
   return Element();
 }
 //---------------------------------------------------------------------------
+} // namespace
+//---------------------------------------------------------------------------
 TMacroValue RunMacro(const String& FileName, int MaxLoop,
     const TMacroContext &Context, int x, int y, bool ReadOnly,
     EncodedWriter *IO, TStringList *StringArguments)
@@ -1902,8 +1923,8 @@ TMacroValue RunMacro(const String& FileName, int MaxLoop,
     if (ReadOnly) {
       RunningCount--;
       throw e;
-    } else if (e.Type != ME_CANCELED) {
-      if (e.Type == ME_HIKISU) {
+    } else if (e.Type != TMacroExceptionType::Canceled) {
+      if (e.Type == TMacroExceptionType::TooFewArguments) {
         e.Message = L"引数の数が足りません:" + e.Message;
       }
       Application->MessageBox((FileName + "\n" + e.Message).c_str(),
@@ -1925,10 +1946,10 @@ TMacroValue RunMacro(const String& FileName, int MaxLoop,
     }
   }
 
-  if (r.Type == etErr) {
+  if (r.Type == TElementType::Error) {
     return TMacroValue();
   }
-  if (r.Type == etObject) {
+  if (r.Type == TElementType::Object) {
     std::map<String, String> members;
     for (const auto& [key, value] : r.GetMembers()) {
       members[key] = value.Str();
