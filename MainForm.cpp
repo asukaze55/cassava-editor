@@ -116,7 +116,7 @@ __fastcall TfmMain::TfmMain(TComponent* Owner)
   }
 
   if (newWindowCount > 0) {
-    newWindowArgs.push_back("-i");
+    newWindowArgs.push_back(L"-i");
     newWindowArgs.push_back(String(positionShift + 1));
     SpawnProcess(newWindowArgs);
   }
@@ -1273,9 +1273,15 @@ void __fastcall TfmMain::mnOpenClick(TObject *Sender)
     if (dlgOpen->Execute(Handle)) {
       WriteIni(true);
       TStrings *files = dlgOpen->Files;
+      std::vector<String> params;
+      params.reserve(files->Count + 3);
+      params.push_back(ParamStr(0));
+      params.push_back(L"-i");
+      params.push_back(L"1");
       for (int i = 0; i < files->Count; i++) {
-        SpawnProcess({ParamStr(0), files->Strings[i]});
+        params.push_back(files->Strings[i]);
       }
+      SpawnProcess(params);
     }
     dlgOpen->Options >> ofAllowMultiSelect;
   } else {
@@ -1305,8 +1311,8 @@ void TfmMain::MainGridDropFiles(const std::vector<String>& DropFileNames) {
   std::vector<String> params;
   params.reserve(DropFileNames.size() + (MakeNewWindow ? 3 : 2));
   params.push_back(ParamStr(0));
-  params.push_back("-i");
-  params.push_back("1");
+  params.push_back(L"-i");
+  params.push_back(L"1");
   params.insert(params.end(), DropFileNames.begin() + (MakeNewWindow ? 0 : 1),
       DropFileNames.end());
   SpawnProcess(params);
